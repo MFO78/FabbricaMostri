@@ -1,0 +1,3265 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>La Fabbrica dei Mostri 🧪⚡</title>
+
+  <!-- Tailwind CSS per layout responsive e stili rapidi -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js per effetti sonori divertenti sintetizzati (nessun file audio esterno) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Google Font giocoso e leggibilissimo per bambini -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       STILI PERSONALIZZATI E ANIMAZIONI DA LABORATORIO DEI MOSTRI
+       ========================================================================= */
+    :root {
+      --lab-bg-top: #1a103c;
+      --lab-bg-mid: #2b195e;
+      --lab-bg-bot: #162447;
+      --neon-cyan: #22d3ee;
+      --neon-lime: #a3e635;
+      --neon-pink: #f472b6;
+      --neon-gold: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #3b1d7a 0%, #1d1145 55%, #0f172a 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Sfondo del laboratorio con griglia morbida e bollicine */
+    .lab-backdrop {
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.06) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(34, 211, 238, 0.05) 1.5px, transparent 1.5px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+    }
+
+    /* Bottoni 3D stile gioco arcade/cartoon */
+    .game-btn {
+      position: relative;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .game-btn:active:not(:disabled) {
+      transform: translateY(4px) scale(0.97);
+    }
+    .game-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+
+    .btn-fuse {
+      background: linear-gradient(180deg, #bef264 0%, #65a30d 55%, #4d7c0f 100%);
+      border: 4px solid #ecfccb;
+      box-shadow: 0 8px 0 #365314, 0 12px 25px rgba(132, 204, 22, 0.45);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+    .btn-fuse:active:not(:disabled) {
+      box-shadow: 0 3px 0 #365314, 0 6px 15px rgba(132, 204, 22, 0.35);
+    }
+    .btn-fuse.ready {
+      animation: pulse-ready 1.4s infinite ease-in-out;
+    }
+
+    .btn-purple {
+      background: linear-gradient(180deg, #c084fc 0%, #7e22ce 100%);
+      border: 3px solid #f3e8ff;
+      box-shadow: 0 5px 0 #581c87, 0 8px 16px rgba(126, 34, 206, 0.35);
+    }
+    .btn-purple:active:not(:disabled) {
+      box-shadow: 0 2px 0 #581c87;
+    }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #67e8f9 0%, #0891b2 100%);
+      border: 3px solid #cffafe;
+      box-shadow: 0 5px 0 #164e63, 0 8px 16px rgba(8, 145, 178, 0.35);
+    }
+    .btn-cyan:active:not(:disabled) {
+      box-shadow: 0 2px 0 #164e63;
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #fde047 0%, #d97706 100%);
+      border: 3px solid #fef9c3;
+      box-shadow: 0 5px 0 #92400e, 0 8px 16px rgba(217, 119, 6, 0.35);
+      color: #451a03;
+    }
+    .btn-amber:active:not(:disabled) {
+      box-shadow: 0 2px 0 #92400e;
+    }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #f9a8d4 0%, #db2777 100%);
+      border: 3px solid #fce7f3;
+      box-shadow: 0 5px 0 #831843, 0 8px 16px rgba(219, 39, 119, 0.35);
+    }
+    .btn-pink:active:not(:disabled) {
+      box-shadow: 0 2px 0 #831843;
+    }
+
+    /* Capsula di vetro della macchina della fusione */
+    .glass-pod {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(103, 232, 249, 0.08) 45%, rgba(168, 85, 247, 0.16) 100%);
+      border: 4px solid rgba(165, 243, 252, 0.55);
+      box-shadow:
+        inset 0 0 28px rgba(34, 211, 238, 0.25),
+        inset 6px 6px 14px rgba(255, 255, 255, 0.2),
+        0 10px 25px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+    .glass-pod.filled {
+      border-color: #67e8f9;
+      box-shadow:
+        inset 0 0 36px rgba(34, 211, 238, 0.4),
+        0 0 24px rgba(34, 211, 238, 0.45),
+        0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    .glass-pod.drag-over {
+      border-color: #bef264;
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(190, 242, 100, 0.7);
+    }
+    .glass-pod::after {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      width: 18px;
+      height: 44%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    /* Liquido ribollente sul fondo delle capsule */
+    .pod-liquid {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 22%;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.35) 0%, rgba(139, 92, 246, 0.55) 100%);
+      border-top: 2px solid rgba(255, 255, 255, 0.35);
+      transition: height 0.4s ease;
+      pointer-events: none;
+    }
+    .glass-pod.filled .pod-liquid {
+      height: 32%;
+      background: linear-gradient(180deg, rgba(163, 230, 53, 0.45) 0%, rgba(34, 211, 238, 0.65) 100%);
+    }
+
+    /* Tubo energetico tra le capsule */
+    .energy-pipe {
+      background: linear-gradient(90deg, #0ea5e9, #a855f7, #ec4899, #84cc16);
+      background-size: 200% 100%;
+      animation: flow-energy 2s linear infinite;
+    }
+
+    /* Carta mostro nell'inventario */
+    .monster-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(30, 27, 75, 0.65) 100%);
+      border: 3px solid rgba(255, 255, 255, 0.22);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+    .monster-card:hover {
+      transform: translateY(-4px) scale(1.03);
+      border-color: #67e8f9;
+      box-shadow: 0 8px 20px rgba(34, 211, 238, 0.28);
+    }
+    .monster-card:active {
+      transform: scale(0.95);
+    }
+    .monster-card.in-pod {
+      border-color: #bef264;
+      box-shadow: 0 0 18px rgba(190, 242, 100, 0.55);
+      background: linear-gradient(180deg, rgba(190, 242, 100, 0.22) 0%, rgba(30, 27, 75, 0.8) 100%);
+    }
+
+    /* Animazioni mostri e laboratorio */
+    @keyframes float-monster {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    .animate-monster {
+      animation: float-monster 2.6s ease-in-out infinite;
+    }
+
+    @keyframes boing {
+      0% { transform: scale(1, 1) translateY(0); }
+      20% { transform: scale(1.22, 0.78) translateY(8px); }
+      45% { transform: scale(0.86, 1.2) translateY(-22px) rotate(-4deg); }
+      65% { transform: scale(1.12, 0.9) translateY(0) rotate(3deg); }
+      82% { transform: scale(0.96, 1.05) translateY(-5px); }
+      100% { transform: scale(1, 1) translateY(0); }
+    }
+    .animate-boing {
+      animation: boing 0.65s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+
+    @keyframes fusion-shake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      15% { transform: translate(-6px, -4px) rotate(-3deg); }
+      30% { transform: translate(6px, 3px) rotate(3deg); }
+      45% { transform: translate(-7px, 4px) rotate(-4deg); }
+      60% { transform: translate(7px, -5px) rotate(4deg); }
+      75% { transform: translate(-5px, 2px) rotate(-2deg); }
+      90% { transform: translate(5px, -2px) rotate(2deg); }
+    }
+    .fusing-shake {
+      animation: fusion-shake 0.28s infinite linear;
+    }
+
+    @keyframes pulse-ready {
+      0%, 100% { transform: scale(1); box-shadow: 0 8px 0 #365314, 0 0 22px rgba(163, 230, 53, 0.55); }
+      50% { transform: scale(1.06); box-shadow: 0 8px 0 #365314, 0 0 38px rgba(190, 242, 100, 0.95); }
+    }
+
+    @keyframes flow-energy {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-rays {
+      animation: spin-slow 16s linear infinite;
+    }
+
+    @keyframes pop-in {
+      0% { transform: scale(0.35); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes bubble-rise {
+      0% { transform: translateY(0) scale(0.6); opacity: 0; }
+      20% { opacity: 0.75; }
+      100% { transform: translateY(-95px) scale(1.25); opacity: 0; }
+    }
+    .lab-bubble {
+      position: absolute;
+      bottom: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, rgba(165, 243, 252, 0.45));
+      pointer-events: none;
+      animation: bubble-rise 2.2s infinite ease-in;
+    }
+
+    @keyframes blink-eyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    .monster-eyes {
+      transform-origin: center 62px;
+      animation: blink-eyes 4.2s infinite;
+    }
+
+    @keyframes float-up-fade {
+      0% { transform: translateY(0) scale(0.7); opacity: 1; }
+      100% { transform: translateY(-65px) scale(1.35); opacity: 0; }
+    }
+    .pet-particle {
+      position: absolute;
+      pointer-events: none;
+      animation: float-up-fade 0.9s ease-out forwards;
+      font-size: 1.75rem;
+      z-index: 30;
+    }
+
+    /* Fumetto parlante del mostro quando gli fai il solletico */
+    .speech-bubble {
+      position: relative;
+      background: #ffffff;
+      color: #1e1b4b;
+      border-radius: 18px;
+      border: 3px solid #38bdf8;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      animation: pop-in 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 9px 0 9px;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
+    }
+
+    /* Animazione Uovo Misterioso che trema a ogni tap */
+    @keyframes egg-wobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-14deg) scale(1.08); }
+      40% { transform: rotate(14deg) scale(0.95); }
+      60% { transform: rotate(-10deg) scale(1.06); }
+      80% { transform: rotate(8deg) scale(0.98); }
+    }
+    .animate-egg-wobble {
+      animation: egg-wobble 0.42s ease-in-out;
+    }
+
+    /* Bagliore del connettore quando entrambe le capsule sono pronte */
+    @keyframes connector-charge {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 12px rgba(190, 242, 100, 0.5); }
+      50% { transform: scale(1.16); box-shadow: 0 0 28px rgba(34, 211, 238, 0.95); }
+    }
+    .connector-charged {
+      animation: connector-charge 0.9s infinite ease-in-out;
+      border-color: #bef264 !important;
+      background: linear-gradient(135deg, #22d3ee, #a855f7) !important;
+    }
+
+    /* Scrollbar simpatica */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(168, 85, 247, 0.65);
+      border-radius: 999px;
+    }
+
+    /* Canvas per i coriandoli sopra tutto ma non cliccabile */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="lab-backdrop flex flex-col min-h-screen">
+
+  <!-- Canvas dei coriandoli per festeggiare ogni nuovo mostro -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast / Notifica a comparsa (sostituisce qualsiasi alert) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[90] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- =========================================================================
+       INTESTAZIONE DEL LABORATORIO
+       ========================================================================= -->
+  <header class="w-full max-w-5xl mx-auto px-3 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
+    <!-- Logo & Titolo -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-lime-400 to-cyan-500 border-3 border-white shadow-lg flex items-center justify-center text-2xl sm:text-3xl">
+        🧪
+      </div>
+      <div>
+        <h1 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-lime-300 via-cyan-200 to-pink-300 leading-tight">
+          Fabbrica dei Mostri
+        </h1>
+        <div class="flex items-center gap-2 -mt-0.5 flex-wrap">
+          <span id="scientist-rank" class="text-[11px] sm:text-xs font-bold bg-indigo-900/90 border border-cyan-400/50 text-cyan-200 px-2 py-0.5 rounded-full">
+            🧑‍🔬 Apprendista
+          </span>
+          <p class="hidden sm:block text-xs text-cyan-200/80 font-medium">
+            Fondi 2 mostri e inventane di nuovi!
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pulsanti di navigazione e punteggio -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+      <!-- Contatore Stelle -->
+      <div class="flex items-center gap-1.5 bg-indigo-950/80 border-2 border-amber-400/70 rounded-2xl px-2.5 sm:px-3 py-1.5 shadow-md" title="Le tue Stelle da Scienziato">
+        <span class="text-base sm:text-xl">⭐</span>
+        <span id="star-count" class="font-bold text-amber-300 text-sm sm:text-lg">0</span>
+      </div>
+
+      <!-- Pulsante Arena Amichevole -->
+      <button id="btn-open-arena" class="game-btn btn-amber rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 font-bold text-xs sm:text-base flex items-center gap-1">
+        <span>🏆</span>
+        <span>Arena</span>
+      </button>
+
+      <!-- Pulsante Negozio Premi & Uova -->
+      <button id="btn-open-shop" class="game-btn btn-pink rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 font-bold text-xs sm:text-base flex items-center gap-1 text-white">
+        <span>🎁</span>
+        <span>Premi</span>
+      </button>
+
+      <!-- Pulsante Mostropedia (Album) -->
+      <button id="btn-open-album" class="game-btn btn-purple rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 font-bold text-xs sm:text-base flex items-center gap-1 text-white">
+        <span>📖</span>
+        <span class="hidden sm:inline">Album</span>
+        <span id="album-badge" class="bg-pink-500 text-white text-[11px] px-1.5 py-0.5 rounded-full">0/30</span>
+      </button>
+
+      <!-- Toggle Suono -->
+      <button id="btn-toggle-sound" class="game-btn btn-cyan rounded-2xl p-1.5 sm:px-3 sm:py-2 text-base sm:text-xl text-white" title="Attiva o disattiva i suoni" aria-label="Suoni">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MISSIONE DEL PROFESSORE (Guida divertente per bambini)
+       ========================================================================= -->
+  <section class="w-full max-w-5xl mx-auto px-3 mb-2">
+    <div id="mission-banner" class="bg-gradient-to-r from-indigo-900/90 via-purple-900/85 to-indigo-900/90 border-2 border-cyan-400/50 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-2xl sm:text-3xl shrink-0">👨‍🔬</span>
+        <div class="min-w-0">
+          <div class="text-[11px] uppercase tracking-wider text-cyan-300 font-bold">Sfida del Professore</div>
+          <div id="mission-text" class="text-sm sm:text-base font-semibold text-white truncate sm:whitespace-normal">
+            Caricamento sfida...
+          </div>
+        </div>
+      </div>
+      <div id="mission-progress" class="shrink-0 bg-cyan-950/90 border border-cyan-400/50 text-cyan-200 font-bold text-xs sm:text-sm px-2.5 py-1 rounded-xl">
+        0/1
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       AREA PRINCIPALE: MACCHINA DELLA FUSIONE
+       ========================================================================= -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 pb-4 flex flex-col gap-4">
+
+    <!-- Camera di Fusione -->
+    <section id="fusion-machine" class="relative bg-gradient-to-b from-slate-800/80 via-indigo-950/90 to-slate-900/90 border-4 border-indigo-400/50 rounded-3xl p-3 sm:p-5 shadow-2xl overflow-hidden">
+
+      <!-- Decorazioni bulloni metallici agli angoli -->
+      <div class="absolute top-2.5 left-2.5 w-3.5 h-3.5 rounded-full bg-indigo-400/50 border border-indigo-200/60"></div>
+      <div class="absolute top-2.5 right-2.5 w-3.5 h-3.5 rounded-full bg-indigo-400/50 border border-indigo-200/60"></div>
+      <div class="absolute bottom-2.5 left-2.5 w-3.5 h-3.5 rounded-full bg-indigo-400/50 border border-indigo-200/60"></div>
+      <div class="absolute bottom-2.5 right-2.5 w-3.5 h-3.5 rounded-full bg-indigo-400/50 border border-indigo-200/60"></div>
+
+      <!-- Lampo centrale durante la fusione -->
+      <div id="fusion-flash" class="hidden absolute inset-0 bg-white/85 z-30 pointer-events-none transition-opacity duration-300"></div>
+
+      <!-- Layout Capsule + Pulsante Centrale -->
+      <div class="relative z-10 flex flex-col md:flex-row items-center justify-center gap-3 sm:gap-5">
+
+        <!-- Riga delle 2 Capsule (su mobile affiancate, su desktop ai lati del bottone) -->
+        <div class="w-full flex items-center justify-center gap-2 sm:gap-5">
+
+          <!-- CAPSULA 1 (Sinistra) -->
+          <div class="flex flex-col items-center gap-1.5 flex-1 max-w-[175px]">
+            <div class="text-xs sm:text-sm font-bold text-cyan-300 bg-cyan-950/80 px-3 py-0.5 rounded-full border border-cyan-400/40">
+              Capsula 1
+            </div>
+            <div id="pod-0" data-pod="0" class="glass-pod w-full aspect-square rounded-3xl flex flex-col items-center justify-center cursor-pointer p-2" role="button" tabindex="0" aria-label="Capsula 1">
+              <div class="pod-liquid"></div>
+              <!-- Bollicine animate -->
+              <div class="lab-bubble w-3 h-3 left-1/4" style="animation-delay: 0s;"></div>
+              <div class="lab-bubble w-2 h-2 left-2/3" style="animation-delay: 0.9s;"></div>
+              <div class="lab-bubble w-2.5 h-2.5 left-1/2" style="animation-delay: 1.5s;"></div>
+              <!-- Contenuto dinamico -->
+              <div id="pod-0-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center text-center">
+                <span class="text-3xl sm:text-4xl opacity-55">➕</span>
+                <span class="text-xs sm:text-sm text-cyan-100/80 font-semibold mt-1 px-1">Tocca un mostro</span>
+              </div>
+            </div>
+            <div id="pod-0-name" class="text-xs sm:text-sm font-bold text-white/90 h-5 truncate max-w-full">
+              Vuota
+            </div>
+          </div>
+
+          <!-- CONNETTORE CENTRALE (Simbolo + / Energia) -->
+          <div class="flex flex-col items-center justify-center shrink-0">
+            <div id="pipe-connector" class="w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-indigo-900 border-4 border-cyan-300/60 flex items-center justify-center text-2xl sm:text-3xl font-bold text-lime-300 shadow-lg">
+              ⚡
+            </div>
+            <div id="energy-bar-wrap" class="w-10 sm:w-16 h-2.5 bg-slate-900 rounded-full mt-2 overflow-hidden border border-white/20">
+              <div id="energy-bar" class="h-full w-0 energy-pipe transition-all duration-500"></div>
+            </div>
+          </div>
+
+          <!-- CAPSULA 2 (Destra) -->
+          <div class="flex flex-col items-center gap-1.5 flex-1 max-w-[175px]">
+            <div class="text-xs sm:text-sm font-bold text-pink-300 bg-pink-950/80 px-3 py-0.5 rounded-full border border-pink-400/40">
+              Capsula 2
+            </div>
+            <div id="pod-1" data-pod="1" class="glass-pod w-full aspect-square rounded-3xl flex flex-col items-center justify-center cursor-pointer p-2" role="button" tabindex="0" aria-label="Capsula 2">
+              <div class="pod-liquid"></div>
+              <div class="lab-bubble w-2.5 h-2.5 left-1/3" style="animation-delay: 0.4s;"></div>
+              <div class="lab-bubble w-3 h-3 left-3/4" style="animation-delay: 1.2s;"></div>
+              <div class="lab-bubble w-2 h-2 left-1/2" style="animation-delay: 1.8s;"></div>
+              <div id="pod-1-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center text-center">
+                <span class="text-3xl sm:text-4xl opacity-55">➕</span>
+                <span class="text-xs sm:text-sm text-cyan-100/80 font-semibold mt-1 px-1">Tocca un mostro</span>
+              </div>
+            </div>
+            <div id="pod-1-name" class="text-xs sm:text-sm font-bold text-white/90 h-5 truncate max-w-full">
+              Vuota
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Pulsanti di controllo della macchina (fuori dalle capsule, comodi al centro in basso) -->
+      <div class="relative z-10 mt-4 flex flex-wrap items-center justify-center gap-3">
+        <!-- Pulsante A Caso -->
+        <button id="btn-random" class="game-btn btn-amber rounded-2xl px-4 py-3 font-bold text-sm sm:text-base flex items-center gap-1.5">
+          <span class="text-lg">🎲</span>
+          <span>A Caso</span>
+        </button>
+
+        <!-- PULSANTE PRINCIPALE FONDI! -->
+        <button id="btn-fuse" disabled class="game-btn btn-fuse rounded-3xl px-7 sm:px-10 py-3 sm:py-3.5 font-extrabold text-xl sm:text-2xl tracking-wide text-white flex items-center gap-2">
+          <span>⚡</span>
+          <span>FONDI!</span>
+          <span>⚡</span>
+        </button>
+
+        <!-- Pulsante Svuota -->
+        <button id="btn-clear" class="game-btn btn-pink rounded-2xl px-4 py-3 font-bold text-sm sm:text-base text-white flex items-center gap-1.5">
+          <span class="text-lg">🧹</span>
+          <span>Svuota</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         INVENTARIO DEI MOSTRI DEL GIOCATORE
+         ======================================================================= -->
+    <section class="bg-slate-900/75 border-3 border-purple-400/35 rounded-3xl p-3 sm:p-4 shadow-xl flex-1 flex flex-col">
+      <!-- Barra Filtri e Titolo Inventario -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <h2 class="text-lg sm:text-xl font-bold text-lime-300">👾 I Tuoi Mostri</h2>
+          <span id="inventory-count" class="bg-purple-800/90 text-purple-100 text-xs font-bold px-2.5 py-0.5 rounded-full border border-purple-400/50">6</span>
+        </div>
+
+        <!-- Filtri Categoria -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <button data-filter="all" class="filter-btn active-filter bg-cyan-500 text-slate-950 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl transition">Tutti</button>
+          <button data-filter="base" class="filter-btn bg-indigo-900/80 text-indigo-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl transition">Base</button>
+          <button data-filter="special" class="filter-btn bg-indigo-900/80 text-indigo-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl transition">Speciali ✨</button>
+          <button data-filter="hybrid" class="filter-btn bg-indigo-900/80 text-indigo-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl transition">Ibridi 🧬</button>
+        </div>
+      </div>
+
+      <!-- Griglia Mostri -->
+      <div id="monster-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 sm:gap-3">
+        <!-- Popolato dinamicamente via JavaScript -->
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       MODALE RIVELAZIONE NUOVO MOSTRO (Dopo la fusione!)
+       ========================================================================= -->
+  <div id="reveal-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="relative w-full max-w-md bg-gradient-to-b from-indigo-900 via-purple-900 to-slate-900 border-4 border-lime-300 rounded-3xl p-5 sm:p-6 shadow-2xl text-center animate-pop-in overflow-hidden">
+
+      <!-- Raggi luminosi rotanti sullo sfondo -->
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-25">
+        <svg class="w-[460px] h-[460px] spin-rays" viewBox="0 0 200 200">
+          <g fill="#facc15">
+            <polygon points="100,100 92,0 108,0" />
+            <polygon points="100,100 92,0 108,0" transform="rotate(30 100 100)" />
+            <polygon points="100,100 92,0 108,0" transform="rotate(60 100 100)" />
+            <polygon points="100,100 92,0 108,0" transform="rotate(90 100 100)" />
+            <polygon points="100,100 92,0 108,0" transform="rotate(120 100 100)" />
+            <polygon points="100,100 92,0 108,0" transform="rotate(150 100 100)" />
+            <polygon points="100,100 92,0 108,0" transform="rotate(180 100 100)" />
+            <polygon points="100,100 92,0 108,0" transform="rotate(210 100 100)" />
+            <polygon points="100,100 92,0 108,0" transform="rotate(240 100 100)" />
+            <polygon points="100,100 92,0 108,0" transform="rotate(270 100 100)" />
+            <polygon points="100,100 92,0 108,0" transform="rotate(300 100 100)" />
+            <polygon points="100,100 92,0 108,0" transform="rotate(330 100 100)" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Badge Novità & Rarità -->
+      <div class="relative z-10 flex items-center justify-center gap-2 mb-2">
+        <span id="reveal-new-badge" class="bg-gradient-to-r from-amber-400 to-pink-500 text-white font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full shadow-md uppercase tracking-wide">
+          🎉 NUOVO MOSTRO!
+        </span>
+        <span id="reveal-rarity-badge" class="bg-cyan-500/30 border border-cyan-300 text-cyan-200 font-bold text-xs sm:text-sm px-3 py-1 rounded-full">
+          ⭐ Raro
+        </span>
+      </div>
+
+      <!-- Fumetto parlante quando fai il solletico al mostro -->
+      <div id="reveal-speech-wrap" class="relative z-20 min-h-[34px] flex items-center justify-center mb-1">
+        <div id="reveal-speech" class="hidden speech-bubble px-3 py-1 text-xs sm:text-sm font-bold">
+          Hihihi! Mi fai il solletico!
+        </div>
+      </div>
+
+      <!-- Palcoscenico del Mostro (Cliccabile per coccolarlo!) -->
+      <div id="reveal-monster-stage" class="relative z-10 mx-auto w-40 h-40 sm:w-48 sm:h-48 flex items-center justify-center cursor-pointer" title="Tocca il mostro per farlo saltare!">
+        <!-- SVG inserito via JS -->
+      </div>
+      <div class="relative z-10 text-xs text-cyan-200/80 font-medium -mt-1 mb-2">
+        👆 Tocca il mostro per fargli il solletico!
+      </div>
+
+      <!-- Nome Mostro + Pulsante Rinomina -->
+      <div class="relative z-10 flex items-center justify-center gap-2 mb-1">
+        <h3 id="reveal-name" class="text-2xl sm:text-3xl font-extrabold text-lime-300 drop-shadow">Nome Mostro</h3>
+        <button id="btn-edit-name" class="bg-white/15 hover:bg-white/25 rounded-xl p-1.5 text-base transition" title="Cambia nome al mostro">✏️</button>
+      </div>
+
+      <!-- Input nascosto per rinominare -->
+      <div id="rename-box" class="hidden relative z-10 flex items-center justify-center gap-2 my-2">
+        <input id="rename-input" type="text" maxlength="18" class="bg-slate-900 border-2 border-cyan-300 rounded-xl px-3 py-1.5 text-white font-bold text-center w-48 focus:outline-none" placeholder="Nuovo nome..." />
+        <button id="btn-save-name" class="game-btn btn-cyan rounded-xl px-3 py-1.5 font-bold text-sm text-white">OK</button>
+      </div>
+
+      <!-- Elemento & Mini Statistiche Arena -->
+      <div id="reveal-element" class="relative z-10 inline-block bg-indigo-950/80 border border-purple-400/50 rounded-full px-3 py-0.5 text-xs sm:text-sm font-bold text-purple-200 mb-2">
+        🔥 Tipo Fuoco
+      </div>
+      <div id="reveal-stats" class="relative z-10 flex items-center justify-center gap-2 text-xs font-bold mb-2">
+        <!-- Popolato via JS -->
+      </div>
+
+      <p id="reveal-desc" class="relative z-10 text-xs sm:text-sm text-white/95 bg-slate-950/50 rounded-2xl p-2.5 border border-white/15 mb-3">
+        Descrizione divertente del mostro!
+      </p>
+
+      <!-- Barra Camerino Accessori Rapidi -->
+      <div class="relative z-10 bg-indigo-950/75 border border-cyan-400/40 rounded-2xl p-2 mb-3">
+        <div class="text-[11px] font-bold text-cyan-200 mb-1.5">🎩 Metti un accessorio al tuo mostro:</div>
+        <div id="reveal-accessories" class="flex items-center justify-center gap-1.5 flex-wrap">
+          <!-- Popolato via JS -->
+        </div>
+      </div>
+
+      <!-- Bottone Chiudi / Continua -->
+      <div class="relative z-10 flex items-center justify-center gap-3">
+        <button id="btn-close-reveal" class="game-btn btn-fuse rounded-2xl px-8 py-3 font-extrabold text-lg sm:text-xl text-white w-full">
+          EVVIVA! CONTINUA 🚀
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODALE MOSTROPEDIA (Album dei Mostri Speciali & Ibridi + Reset)
+       ========================================================================= -->
+  <div id="album-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-4xl max-h-[90vh] bg-gradient-to-b from-indigo-950 to-slate-900 border-4 border-purple-400 rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+
+      <!-- Header Album -->
+      <div class="p-4 bg-purple-900/60 border-b-2 border-purple-400/40 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-amber-300 flex items-center gap-2">
+            📖 Mostropedia Segreta
+          </h2>
+          <p class="text-xs sm:text-sm text-purple-200">
+            Scopri tutti i 30 Mostri Speciali e colleziona i tuoi Ibridi!
+          </p>
+        </div>
+        <button id="btn-close-album" class="game-btn btn-pink rounded-2xl px-4 py-2 font-bold text-white text-sm sm:text-base">
+          ✖ Chiudi
+        </button>
+      </div>
+
+      <!-- Tab Album -->
+      <div class="px-4 pt-3 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex gap-2">
+          <button id="tab-specials" class="bg-amber-400 text-amber-950 font-bold px-4 py-1.5 rounded-xl text-sm">
+            ✨ Ricette Speciali (<span id="special-found-count">0</span>/30)
+          </button>
+          <button id="tab-hybrids" class="bg-indigo-800 text-indigo-200 font-bold px-4 py-1.5 rounded-xl text-sm">
+            🧬 I Miei Ibridi (<span id="hybrid-found-count">0</span>)
+          </button>
+        </div>
+
+        <!-- Reset Sicuro per i genitori -->
+        <button id="btn-ask-reset" class="text-xs text-rose-300/80 hover:text-rose-200 underline px-2 py-1">
+          Ricomincia da zero
+        </button>
+      </div>
+
+      <!-- Contenuto Griglia Album -->
+      <div id="album-content" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 flex-1">
+        <!-- Popolato via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODALE NEGOZIO PREMI (Spendi le Stelle per Uova Misteriose & Accessori!)
+       ========================================================================= -->
+  <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-2xl max-h-[90vh] bg-gradient-to-b from-indigo-950 to-slate-900 border-4 border-pink-400 rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+      <!-- Header Negozio -->
+      <div class="p-4 bg-pink-900/50 border-b-2 border-pink-400/40 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-amber-300 flex items-center gap-2">
+            🎁 Negozio dei Premi
+          </h2>
+          <p class="text-xs sm:text-sm text-pink-200">
+            Usa le tue ⭐ Stelle! Hai: <span id="shop-star-count" class="font-extrabold text-amber-300">0</span> ⭐
+          </p>
+        </div>
+        <button id="btn-close-shop" class="game-btn btn-cyan rounded-2xl px-4 py-2 font-bold text-white text-sm sm:text-base">
+          ✖ Chiudi
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto flex flex-col gap-4">
+        <!-- Sezione Uovo Misterioso -->
+        <div class="bg-gradient-to-r from-amber-500/20 via-pink-500/20 to-purple-500/20 border-3 border-amber-300/80 rounded-3xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-3 text-center sm:text-left">
+            <div class="text-5xl animate-monster">🥚</div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-amber-300">Uovo Misterioso!</h3>
+              <p class="text-xs sm:text-sm text-white/90">
+                Toccalo 3 volte per romperlo e trovare un Mostro Speciale segreto!
+              </p>
+            </div>
+          </div>
+          <button id="btn-buy-egg" class="game-btn btn-amber rounded-2xl px-5 py-3 font-extrabold text-base shrink-0 flex items-center gap-1.5">
+            <span>🥚 Apri!</span>
+            <span class="bg-amber-950/20 px-2 py-0.5 rounded-lg">25 ⭐</span>
+          </button>
+        </div>
+
+        <!-- Sezione Cappelli & Occhiali -->
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-cyan-300 mb-2">
+            🎩 Cappelli e Occhiali per i tuoi Mostri
+          </h3>
+          <p class="text-xs text-indigo-200 mb-3">
+            Una volta sbloccati, puoi metterli a qualsiasi mostro cliccando 👕 sulla sua carta!
+          </p>
+          <div id="shop-accessories-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <!-- Popolato via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODALE SCHIUSA UOVO MISTERIOSO (Tocca 3 volte!)
+       ========================================================================= -->
+  <div id="egg-modal" class="hidden fixed inset-0 z-[55] bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-gradient-to-b from-purple-900 to-indigo-950 border-4 border-amber-300 rounded-3xl p-6 text-center shadow-2xl animate-pop-in">
+      <div class="text-amber-300 font-extrabold text-lg sm:text-xl mb-1">🥚 UOVO MISTERIOSO!</div>
+      <p id="egg-prompt" class="text-sm text-cyan-200 font-bold mb-3">Tocca l’uovo 3 volte per schiuderlo!</p>
+
+      <!-- Uovo SVG cliccabile -->
+      <div id="egg-stage" class="mx-auto w-48 h-48 flex items-center justify-center cursor-pointer my-2" role="button" tabindex="0" aria-label="Tocca l'uovo">
+        <!-- Inserito via JS con crepe progressive -->
+      </div>
+
+      <!-- Barra colpi -->
+      <div class="w-full h-4 bg-slate-900 rounded-full overflow-hidden border-2 border-amber-300/50 mt-3">
+        <div id="egg-progress-bar" class="h-full w-0 bg-gradient-to-r from-amber-400 to-pink-500 transition-all duration-200"></div>
+      </div>
+      <div id="egg-tap-count" class="text-xs font-bold text-amber-200 mt-1.5">Tocca! (0 / 3)</div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODALE ARENA AMICHEVOLE DEI MOSTRI (Mini-gioco Gara di Energia!)
+       ========================================================================= -->
+  <div id="arena-modal" class="hidden fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-2xl max-h-[92vh] bg-gradient-to-b from-indigo-950 via-slate-900 to-indigo-950 border-4 border-amber-400 rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+
+      <!-- Header Arena -->
+      <div class="p-3.5 bg-amber-500/20 border-b-2 border-amber-400/40 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-amber-300 flex items-center gap-2">
+            🏆 Arena dei Mostri
+          </h2>
+          <p class="text-xs sm:text-sm text-amber-100/90">
+            Scegli il tuo campione e vinci la Gara di Energia per guadagnare ⭐ Stelle!
+          </p>
+        </div>
+        <button id="btn-close-arena" class="game-btn btn-pink rounded-2xl px-3.5 py-2 font-bold text-white text-sm">
+          ✖ Esci
+        </button>
+      </div>
+
+      <!-- Schermata 1: Scelta del Campione -->
+      <div id="arena-select-view" class="p-4 overflow-y-auto flex-1">
+        <div class="text-sm font-bold text-cyan-200 mb-3 text-center">
+          👇 Tocca il mostro che vuoi far gareggiare!
+        </div>
+        <div id="arena-monster-list" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+          <!-- Popolato via JS -->
+        </div>
+      </div>
+
+      <!-- Schermata 2: Gara di Energia Live -->
+      <div id="arena-battle-view" class="hidden p-4 flex flex-col items-center gap-3 flex-1">
+        <!-- Timer e Stato -->
+        <div class="flex items-center justify-between w-full bg-slate-900/80 border-2 border-cyan-400/40 rounded-2xl px-4 py-2">
+          <span class="text-xs sm:text-sm font-bold text-cyan-300">⚡ GARA DI ENERGIA!</span>
+          <span id="arena-timer" class="text-lg sm:text-xl font-extrabold text-amber-300">10s</span>
+        </div>
+
+        <!-- Due Mostri a Confronto -->
+        <div class="w-full grid grid-cols-2 gap-3 items-center my-1">
+          <!-- Giocatore -->
+          <div class="flex flex-col items-center bg-cyan-950/60 border-2 border-cyan-400/60 rounded-2xl p-2.5">
+            <span class="text-[11px] font-extrabold text-cyan-300 uppercase">TUO CAMPIONE</span>
+            <div id="arena-player-svg" class="w-24 h-24 sm:w-32 sm:h-32 my-1"></div>
+            <div id="arena-player-name" class="text-xs sm:text-sm font-bold text-white truncate max-w-full">Mostro</div>
+          </div>
+          <!-- Avversario del Professore -->
+          <div class="flex flex-col items-center bg-rose-950/60 border-2 border-rose-400/60 rounded-2xl p-2.5">
+            <span class="text-[11px] font-extrabold text-rose-300 uppercase">SFIDANTE</span>
+            <div id="arena-enemy-svg" class="w-24 h-24 sm:w-32 sm:h-32 my-1"></div>
+            <div id="arena-enemy-name" class="text-xs sm:text-sm font-bold text-white truncate max-w-full">Sfidante</div>
+          </div>
+        </div>
+
+        <!-- Barra Tiro alla Fune Energetico -->
+        <div class="w-full">
+          <div class="flex justify-between text-xs font-bold mb-1 px-1">
+            <span class="text-cyan-300">🔵 TU</span>
+            <span id="arena-status-text" class="text-amber-300">TOCCA VELOCE!</span>
+            <span class="text-rose-300">🔴 SFIDANTE</span>
+          </div>
+          <div class="w-full h-7 bg-rose-600/80 rounded-full border-3 border-white/60 overflow-hidden relative shadow-inner">
+            <div id="arena-tug-bar" class="h-full bg-gradient-to-r from-cyan-400 via-lime-400 to-amber-300 transition-all duration-100" style="width: 50%;"></div>
+            <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1 bg-white/80"></div>
+          </div>
+        </div>
+
+        <!-- Comandi Gara (Tap Veloce + Supermossa!) -->
+        <div id="arena-controls" class="w-full flex flex-col sm:flex-row items-center justify-center gap-3 mt-1">
+          <button id="btn-arena-tap" class="game-btn btn-fuse rounded-3xl px-6 py-4 font-extrabold text-xl sm:text-2xl text-white w-full sm:flex-1">
+            ⚡ SPINGI! (TAP!) ⚡
+          </button>
+          <button id="btn-arena-super" disabled class="game-btn btn-purple rounded-3xl px-5 py-4 font-extrabold text-base sm:text-lg text-white w-full sm:w-auto">
+            ✨ SUPER (<span id="arena-super-pct">0%</span>)
+          </button>
+        </div>
+
+        <!-- Risultato Gara -->
+        <div id="arena-result-box" class="hidden w-full bg-indigo-900/90 border-3 border-lime-300 rounded-2xl p-4 text-center animate-pop-in">
+          <div id="arena-result-title" class="text-2xl font-extrabold text-lime-300 mb-1">🏆 HAI VINTO!</div>
+          <p id="arena-result-desc" class="text-sm text-white mb-3">Fantastica gara! Hai guadagnato +15 ⭐ Stelle!</p>
+          <div class="flex gap-2 justify-center">
+            <button id="btn-arena-again" class="game-btn btn-amber rounded-2xl px-5 py-2.5 font-extrabold text-sm sm:text-base">
+              🔄 Gioca Ancora
+            </button>
+            <button id="btn-arena-back" class="game-btn btn-cyan rounded-2xl px-5 py-2.5 font-bold text-sm sm:text-base text-white">
+              👾 Cambia Mostro
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODALE CONFERMA RESET (Nessun confirm() nativo!)
+       ========================================================================= -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/90 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-indigo-950 border-4 border-rose-400 rounded-3xl p-5 text-center shadow-2xl">
+      <div class="text-4xl mb-2">🧪💥</div>
+      <h3 class="text-xl font-bold text-white mb-2">Vuoi davvero ricominciare?</h3>
+      <p class="text-sm text-indigo-200 mb-5">
+        Tutti i mostri scoperti torneranno nelle capsule e ripartirai dai primi 6 mostri base!
+      </p>
+      <div class="flex gap-3 justify-center">
+        <button id="btn-cancel-reset" class="game-btn btn-cyan rounded-2xl px-5 py-2.5 font-bold text-white flex-1">
+          No, resta!
+        </button>
+        <button id="btn-confirm-reset" class="game-btn btn-pink rounded-2xl px-5 py-2.5 font-bold text-white flex-1">
+          Sì, azzera
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MOTORE DEL GIOCO (JAVASCRIPT COMPLETO E COMMENTATO)
+       ========================================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =======================================================================
+         1. SISTEMA AUDIO SINTETIZZATO CON TONE.JS
+         Crea effetti sonori giocosi senza dipendere da file audio esterni.
+         ======================================================================= */
+      const SoundFX = {
+        enabled: true,
+        initialized: false,
+        synth: null,
+        poly: null,
+        noise: null,
+
+        /** Inizializza i sintetizzatori al primo tocco/click dell'utente */
+        async init() {
+          if (this.initialized || !this.enabled) return;
+          try {
+            if (typeof Tone === 'undefined') return;
+            await Tone.start();
+            this.synth = new Tone.Synth({
+              oscillator: { type: 'triangle' },
+              envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.2 }
+            }).toDestination();
+            this.synth.volume.value = -8;
+
+            this.poly = new Tone.PolySynth(Tone.Synth, {
+              oscillator: { type: 'sine' },
+              envelope: { attack: 0.02, decay: 0.25, sustain: 0.1, release: 0.4 }
+            }).toDestination();
+            this.poly.volume.value = -10;
+
+            this.initialized = true;
+          } catch (err) {
+            console.warn('Audio non disponibile:', err);
+          }
+        },
+
+        /** Suono "bloop" quando si inserisce un mostro nella capsula */
+        playPop(pitch = 'C5') {
+          if (!this.enabled) return;
+          this.init().then(() => {
+            try {
+              if (!this.synth) return;
+              const now = Tone.now();
+              this.synth.triggerAttackRelease(pitch, '16n', now);
+            } catch (e) {}
+          });
+        },
+
+        /** Suono leggero quando si toglie un mostro */
+        playRemove() {
+          if (!this.enabled) return;
+          this.init().then(() => {
+            try {
+              if (!this.synth) return;
+              const now = Tone.now();
+              this.synth.triggerAttackRelease('G4', '16n', now);
+              this.synth.triggerAttackRelease('D4', '16n', now + 0.07);
+            } catch (e) {}
+          });
+        },
+
+        /** Suono simpatico quando si fa il solletico al mostro */
+        playGiggle() {
+          if (!this.enabled) return;
+          this.init().then(() => {
+            try {
+              if (!this.synth) return;
+              const notes = ['E5', 'G5', 'A5', 'C6', 'G5'];
+              const now = Tone.now();
+              notes.forEach((n, i) => {
+                this.synth.triggerAttackRelease(n, '32n', now + i * 0.065);
+              });
+            } catch (e) {}
+          });
+        },
+
+        /** Verso personalizzato in base all'elemento del mostro */
+        playMonsterVoice(element) {
+          if (!this.enabled) return;
+          this.init().then(() => {
+            try {
+              if (!this.synth) return;
+              const patterns = {
+                fuoco:     ['F5', 'A5', 'C6', 'A5'],
+                acqua:     ['C5', 'E5', 'G5', 'C6', 'E6'],
+                erba:      ['D5', 'F#5', 'A5', 'D6'],
+                elettrico: ['B5', 'E6', 'B5', 'G6'],
+                melma:     ['C4', 'F4', 'D4', 'A4'],
+                magia:     ['G5', 'B5', 'D6', 'F#6', 'G6'],
+                ghiaccio:  ['E6', 'C6', 'G5', 'E6'],
+                robot:     ['C5', 'C6', 'G4', 'G5'],
+                dino:      ['G3', 'C4', 'A3', 'D4'],
+                dolce:     ['E5', 'G5', 'B5', 'C6'],
+                cosmo:     ['A5', 'E6', 'C6', 'A6']
+              };
+              const notes = patterns[element] || patterns.magia;
+              const now = Tone.now();
+              notes.forEach((n, i) => {
+                this.synth.triggerAttackRelease(n, '32n', now + i * 0.06);
+              });
+            } catch (e) {}
+          });
+        },
+
+        /** Suono di guscio che si crepa quando si tocca l'Uovo Misterioso */
+        playEggCrack(step = 1) {
+          if (!this.enabled) return;
+          this.init().then(() => {
+            try {
+              if (!this.synth) return;
+              const baseNotes = ['D4', 'G4', 'C5'];
+              const n = baseNotes[Math.min(step - 1, 2)];
+              const now = Tone.now();
+              this.synth.triggerAttackRelease(n, '16n', now);
+              this.synth.triggerAttackRelease('C6', '32n', now + 0.05);
+            } catch (e) {}
+          });
+        },
+
+        /** Suono rapido per i tap nell'Arena */
+        playArenaHit(isSuper = false) {
+          if (!this.enabled) return;
+          this.init().then(() => {
+            try {
+              if (!this.synth) return;
+              const now = Tone.now();
+              if (isSuper) {
+                ['C5', 'E5', 'G5', 'C6'].forEach((n, i) => {
+                  this.synth.triggerAttackRelease(n, '16n', now + i * 0.045);
+                });
+              } else {
+                this.synth.triggerAttackRelease('A5', '64n', now);
+              }
+            } catch (e) {}
+          });
+        },
+
+        /** Carica fantascientifica della macchina della fusione */
+        playFusionCharge() {
+          if (!this.enabled) return;
+          this.init().then(() => {
+            try {
+              if (!this.synth) return;
+              const scale = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'G5', 'C6'];
+              const now = Tone.now();
+              scale.forEach((note, idx) => {
+                this.synth.triggerAttackRelease(note, '32n', now + idx * 0.11);
+              });
+            } catch (e) {}
+          });
+        },
+
+        /** Fanfara trionfale alla nascita di un nuovo mostro */
+        playFanfare(isNew = true) {
+          if (!this.enabled) return;
+          this.init().then(() => {
+            try {
+              if (!this.poly) return;
+              const now = Tone.now();
+              if (isNew) {
+                this.poly.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                this.poly.triggerAttackRelease(['D5', 'F#5', 'A5'], '8n', now + 0.14);
+                this.poly.triggerAttackRelease(['E5', 'G5', 'B5'], '8n', now + 0.28);
+                this.poly.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '2n', now + 0.42);
+              } else {
+                this.poly.triggerAttackRelease(['C5', 'E5', 'G5'], '4n', now);
+                this.poly.triggerAttackRelease(['G5', 'C6'], '4n', now + 0.18);
+              }
+            } catch (e) {}
+          });
+        }
+      };
+
+      /* =======================================================================
+         2. DEFINIZIONE ELEMENTI, MOSTRI BASE E 24 RICETTE SPECIALI
+         ======================================================================= */
+      const ELEMENTS = {
+        fuoco:    { label: 'Fuoco',    icon: '🔥', color: '#fb7185' },
+        acqua:    { label: 'Acqua',    icon: '💧', color: '#38bdf8' },
+        erba:     { label: 'Erba',     icon: '🌿', color: '#4ade80' },
+        elettrico:{ label: 'Elettrico',icon: '⚡', color: '#facc15' },
+        melma:    { label: 'Melma',    icon: '🧪', color: '#a3e635' },
+        magia:    { label: 'Magia',    icon: '✨', color: '#e879f9' },
+        ghiaccio: { label: 'Ghiaccio', icon: '❄️', color: '#67e8f9' },
+        robot:    { label: 'Robot',    icon: '🤖', color: '#94a3b8' },
+        dino:     { label: 'Dinosauro',icon: '🦖', color: '#34d399' },
+        dolce:    { label: 'Dolcetto', icon: '🍩', color: '#fb7185' },
+        cosmo:    { label: 'Cosmo',    icon: '🌈', color: '#f472b6' }
+      };
+
+      /** Frasi divertenti dette dai mostri quando il bambino gli fa il solletico! */
+      const MONSTER_QUOTES = {
+        fuoco:     ['FSSS! Mi fai il solletico caldissimo! 🔥', 'Vuoi un marshmallow arrostito? 😋', 'RAAAWR... ehm, hihihi! 😄'],
+        acqua:     ['SPLASH! Ti schizzo di bollicine! 💧', 'BLUB BLUB! Ancora solletico! 🫧', 'Facciamo un tuffo? 🏊'],
+        erba:      ['Hihihi! Mi stanno spuntando fiori! 🌸', 'Che bel sole oggi! 🌿', 'Balliamo nel giardino! 🎵'],
+        elettrico: ['BZZZ! Ho la carica al 1000%! ⚡', 'ZAP! Veloce come un fulmine! 🚀', 'Hihihi che scintille! ✨'],
+        melma:     ['SPLOOSH! Sono super morbidoso! 🧪', 'Boing boing! Rimbalzo fino al cielo! 🟢', 'Gnam gnam gelatina! 😋'],
+        magia:     ['ABRACADABRA! Pioggia di stelline! ✨', 'Sei il mio migliore amico! 💖', 'Guarda come brillo! 🌟'],
+        ghiaccio:  ['BRRR! Che risata freschissima! ❄️', 'Vogliamo un gelato alla fragola? 🍦', 'Nevica coriandoli! ⛄'],
+        robot:     ['BIP-BOP! Modalità risata attivata! 🤖', 'CIRCUITI FELICI AL 100%! ⚙️', 'Balliamo la robo-dance! 🕺'],
+        dino:      ['GRRR-HIHIHI! Sono un dino simpatico! 🦖', 'Salto più alto di un T-Rex! 🌋', 'Hai dei biscotti giganti? 🍪'],
+        dolce:     ['GNAM! Profumo di zuccherini! 🍩', 'Sono dolce come una ciambella! 🍓', 'Festa di caramelle! 🎉'],
+        cosmo:     ['WOOOW! Voliamo tra le galassie! 🚀', 'Saluti da Saturno! 🪐', 'Super energia arcobaleno! 🌈']
+      };
+
+      /** Catalogo Accessori sbloccabili con le ⭐ Stelle e indossabili su ogni mostro! */
+      const ACCESSORIES = [
+        { id: 'shades',     name: 'Occhiali Cool',   icon: '🕶️', cost: 15 },
+        { id: 'bowtie',     name: 'Papillon Festa',  icon: '🎀', cost: 15 },
+        { id: 'tophat',     name: 'Cappello Mago',   icon: '🎩', cost: 20 },
+        { id: 'cap',        name: 'Cappellino Top',  icon: '🧢', cost: 20 },
+        { id: 'headphones', name: 'Cuffie da DJ',    icon: '🎧', cost: 25 },
+        { id: 'pirate',     name: 'Cap. Pirata',     icon: '🏴‍☠️', cost: 30 }
+      ];
+
+      /**
+       * Catalogo dei 10 Mostri Base (6 subito disponibili + 4 sbloccabili giocando!)
+       * Ogni mostro ha un oggetto "traits" usato dal generatore SVG procedurale.
+       */
+      const BASE_MONSTERS = [
+        {
+          id: 'fiammino',
+          name: 'Fiammino',
+          element: 'fuoco',
+          category: 'base',
+          rarity: 'Base',
+          desc: 'Un piccolo mostriciattolo caldo caldo che adora abbrustolire i marshmallow!',
+          traits: {
+            body: 'spiky', primary: '#ff5722', secondary: '#ffca28', belly: '#ffe082',
+            eyes: 'happy2', mouth: 'grin', accHead: 'flame', accBack: 'none', pattern: 'belly', cheeks: true
+          }
+        },
+        {
+          id: 'gocciolino',
+          name: 'Gocciolino',
+          element: 'acqua',
+          category: 'base',
+          rarity: 'Base',
+          desc: 'Salta in tutte le pozzanghere e ride facendo tante bollicine blu!',
+          traits: {
+            body: 'teardrop', primary: '#0ea5e9', secondary: '#7dd3fc', belly: '#e0f2fe',
+            eyes: 'big2', mouth: 'smile', accHead: 'drop', accBack: 'none', pattern: 'belly', cheeks: true
+          }
+        },
+        {
+          id: 'fogliolina',
+          name: 'Fogliolina',
+          element: 'erba',
+          category: 'base',
+          rarity: 'Base',
+          desc: 'Ama prendere il sole in giardino e fa crescere fiori quando balla!',
+          traits: {
+            body: 'pear', primary: '#22c55e', secondary: '#86efac', belly: '#dcfce7',
+            eyes: 'cute2', mouth: 'smile', accHead: 'sprout', accBack: 'none', pattern: 'belly', cheeks: true
+          }
+        },
+        {
+          id: 'scintilla',
+          name: 'Scintilla',
+          element: 'elettrico',
+          category: 'base',
+          rarity: 'Base',
+          desc: 'Corre veloce come un lampo e fa piccoli "BZZZ!" quando è felice!',
+          traits: {
+            body: 'star', primary: '#eab308', secondary: '#fef08a', belly: '#fef9c3',
+            eyes: 'wink', mouth: 'grin', accHead: 'bolt', accBack: 'none', pattern: 'stripes', cheeks: true
+          }
+        },
+        {
+          id: 'melmetto',
+          name: 'Melmetto',
+          element: 'melma',
+          category: 'base',
+          rarity: 'Base',
+          desc: 'Morbido come la gelatina! Si appiccica al soffitto per fare scherzi.',
+          traits: {
+            body: 'goo', primary: '#84cc16', secondary: '#c084fc', belly: '#d9f99d',
+            eyes: 'three', mouth: 'tongue', accHead: 'antennae', accBack: 'none', pattern: 'spots', cheeks: false
+          }
+        },
+        {
+          id: 'stellina',
+          name: 'Stellina',
+          element: 'magia',
+          category: 'base',
+          rarity: 'Base',
+          desc: 'È arrivata su una nuvola rosa e sparge polvere magica brillante!',
+          traits: {
+            body: 'cloud', primary: '#c084fc', secondary: '#f472b6', belly: '#fce7f3',
+            eyes: 'starry', mouth: 'tinyo', accHead: 'crown', accBack: 'halo', pattern: 'belly', cheeks: true
+          }
+        },
+        {
+          id: 'gelone',
+          name: 'Gelone',
+          element: 'ghiaccio',
+          category: 'base',
+          rarity: 'Sbloccabile',
+          unlockAtFusions: 3,
+          desc: 'Adora i gelati alla fragola e fa nevicare fiocchi dolci quando starnutisce!',
+          traits: {
+            body: 'crystal', primary: '#38bdf8', secondary: '#cffafe', belly: '#f0f9ff',
+            eyes: 'big2', mouth: 'fangs', accHead: 'ice', accBack: 'none', pattern: 'belly', cheeks: true
+          }
+        },
+        {
+          id: 'robottino',
+          name: 'Robottino',
+          element: 'robot',
+          category: 'base',
+          rarity: 'Sbloccabile',
+          unlockAtFusions: 6,
+          desc: 'Fa "BIP-BOP!" e sa ballare la breakdance con le sue gambe a molla!',
+          traits: {
+            body: 'robot', primary: '#64748b', secondary: '#22d3ee', belly: '#cbd5e1',
+            eyes: 'visor', mouth: 'grill', accHead: 'spring', accBack: 'none', pattern: 'screen', cheeks: false
+          }
+        },
+        {
+          id: 'dinotto',
+          name: 'Dinotto',
+          element: 'dino',
+          category: 'base',
+          rarity: 'Sbloccabile',
+          unlockAtFusions: 9,
+          desc: 'Un piccolo T-Rex goloso di pizza che fa "ROAR!" così piano da sembrare un gattino!',
+          traits: {
+            body: 'spiky', primary: '#10b981', secondary: '#facc15', belly: '#fef08a',
+            eyes: 'happy2', mouth: 'fangs', accHead: 'horns', accBack: 'none', pattern: 'spots', cheeks: true
+          }
+        },
+        {
+          id: 'ciambellino',
+          name: 'Ciambellino',
+          element: 'dolce',
+          category: 'base',
+          rarity: 'Sbloccabile',
+          unlockAtFusions: 12,
+          desc: 'Ricoperto di glassa rosa e zuccherini colorati: profuma sempre di festa di compleanno!',
+          traits: {
+            body: 'blob', primary: '#f472b6', secondary: '#fde047', belly: '#fce7f3',
+            eyes: 'starry', mouth: 'tongue', accHead: 'star', accBack: 'none', pattern: 'spots', cheeks: true
+          }
+        }
+      ];
+
+      /**
+       * 30 Ricette Speciali realizzate a mano!
+       * Ogni ricetta ha una coppia di genitori (ordine indifferente).
+       */
+      const SPECIAL_RECIPES = [
+        {
+          id: 'vaporino', parents: ['fiammino', 'gocciolino'],
+          name: 'Vaporino', element: 'acqua', rarity: 'Speciale',
+          desc: 'Una nuvoletta calda e soffice! Adora fare bagni bollenti e volare in cucina.',
+          traits: { body: 'cloud', primary: '#f8fafc', secondary: '#fda4af', belly: '#e0f2fe', eyes: 'happy2', mouth: 'smile', accHead: 'drop', accBack: 'aura', pattern: 'belly', cheeks: true }
+        },
+        {
+          id: 'peperoncino', parents: ['fiammino', 'fogliolina'],
+          name: 'Peperoncino', element: 'fuoco', rarity: 'Speciale',
+          desc: 'Quando ride forte fa uscire piccole scintille piccanti e coriandoli rossi!',
+          traits: { body: 'pear', primary: '#ef4444', secondary: '#22c55e', belly: '#fca5a5', eyes: 'wink', mouth: 'grin', accHead: 'sprout', accBack: 'none', pattern: 'belly', cheeks: true }
+        },
+        {
+          id: 'solarex', parents: ['fiammino', 'scintilla'],
+          name: 'Solarex', element: 'fuoco', rarity: 'Epico',
+          desc: 'Brilla così tanto che illumina tutta la cameretta di notte come un mini-sole!',
+          traits: { body: 'star', primary: '#f97316', secondary: '#fde047', belly: '#fef08a', eyes: 'starry', mouth: 'grin', accHead: 'flame', accBack: 'rays', pattern: 'belly', cheeks: true }
+        },
+        {
+          id: 'lavotto', parents: ['fiammino', 'melmetto'],
+          name: 'Lavotto', element: 'fuoco', rarity: 'Speciale',
+          desc: 'Sembra fatto di roccia vulcanica ma dentro è morbido come un budino caldo!',
+          traits: { body: 'goo', primary: '#44403c', secondary: '#f97316', belly: '#fb923c', eyes: 'three', mouth: 'tongue', accHead: 'flame', accBack: 'none', pattern: 'spots', cheeks: false }
+        },
+        {
+          id: 'fenicia', parents: ['fiammino', 'stellina'],
+          name: 'Fenicia', element: 'magia', rarity: 'Leggendario',
+          desc: 'Un uccellino magico di fuoco e stelle che vola lasciando scie di brillantini!',
+          traits: { body: 'teardrop', primary: '#ec4899', secondary: '#facc15', belly: '#fde047', eyes: 'starry', mouth: 'beak', accHead: 'crown', accBack: 'wings', pattern: 'belly', cheeks: true }
+        },
+        {
+          id: 'ranocchietto', parents: ['gocciolino', 'fogliolina'],
+          name: 'Ranocchietto', element: 'erba', rarity: 'Speciale',
+          desc: 'Fa salti altissimi sugli stagni e suona la chitarra sopra una ninfea gigante!',
+          traits: { body: 'blob', primary: '#10b981', secondary: '#38bdf8', belly: '#a7f3d0', eyes: 'big2', mouth: 'tongue', accHead: 'sprout', accBack: 'none', pattern: 'spots', cheeks: true }
+        },
+        {
+          id: 'tempestino', parents: ['gocciolino', 'scintilla'],
+          name: 'Tempestino', element: 'elettrico', rarity: 'Epico',
+          desc: 'Fa piccoli tuoni che suonano come tamburi allegri e ama la pioggia!',
+          traits: { body: 'cloud', primary: '#3b82f6', secondary: '#facc15', belly: '#93c5fd', eyes: 'cyclops', mouth: 'grin', accHead: 'bolt', accBack: 'aura', pattern: 'stripes', cheeks: false }
+        },
+        {
+          id: 'bollone', parents: ['gocciolino', 'melmetto'],
+          name: 'Bollone', element: 'acqua', rarity: 'Speciale',
+          desc: 'Soffia bolle di sapone gigantesche così resistenti che puoi rimbalzarci sopra!',
+          traits: { body: 'goo', primary: '#06b6d4', secondary: '#a5f3fc', belly: '#ecfeff', eyes: 'big2', mouth: 'tinyo', accHead: 'drop', accBack: 'none', pattern: 'spots', cheeks: true }
+        },
+        {
+          id: 'sirenotto', parents: ['gocciolino', 'stellina'],
+          name: 'Sirenotto', element: 'magia', rarity: 'Epico',
+          desc: 'Conosce tutte le canzoni segrete dei delfini e porta una coroncina di perle!',
+          traits: { body: 'teardrop', primary: '#14b8a6', secondary: '#e879f9', belly: '#ccfbf1', eyes: 'starry', mouth: 'smile', accHead: 'crown', accBack: 'wings', pattern: 'belly', cheeks: true }
+        },
+        {
+          id: 'lucciolo', parents: ['fogliolina', 'scintilla'],
+          name: 'Lucciolo', element: 'elettrico', rarity: 'Speciale',
+          desc: 'Usa le sue antenne luminose come torce per esplorare le caverne misteriose!',
+          traits: { body: 'pear', primary: '#84cc16', secondary: '#fef08a', belly: '#fef9c3', eyes: 'cute2', mouth: 'smile', accHead: 'antennae', accBack: 'wings', pattern: 'stripes', cheeks: true }
+        },
+        {
+          id: 'funghetto', parents: ['fogliolina', 'melmetto'],
+          name: 'Funghetto', element: 'erba', rarity: 'Speciale',
+          desc: 'Rimbalza come un trampolino elastico e fa ridere tutti gli animali del bosco!',
+          traits: { body: 'mushroom', primary: '#e11d48', secondary: '#fef3c7', belly: '#fde68a', eyes: 'big2', mouth: 'tongue', accHead: 'none', accBack: 'none', pattern: 'spots', cheeks: true }
+        },
+        {
+          id: 'fatabosco', parents: ['fogliolina', 'stellina'],
+          name: 'Fatabosco', element: 'magia', rarity: 'Epico',
+          desc: 'Fa sbocciare fiori arcobaleno a ogni passo e parla con le farfalle!',
+          traits: { body: 'pear', primary: '#4ade80', secondary: '#f472b6', belly: '#fce7f3', eyes: 'starry', mouth: 'smile', accHead: 'halo', accBack: 'wings', pattern: 'belly', cheeks: true }
+        },
+        {
+          id: 'pilagoo', parents: ['scintilla', 'melmetto'],
+          name: 'Pila-Goo', element: 'elettrico', rarity: 'Speciale',
+          desc: 'Ricarica i giocattoli e le macchinine telecomandate solo dando un grande abbraccio!',
+          traits: { body: 'goo', primary: '#a3e635', secondary: '#facc15', belly: '#fef08a', eyes: 'cyclops', mouth: 'grin', accHead: 'bolt', accBack: 'aura', pattern: 'stripes', cheeks: false }
+        },
+        {
+          id: 'galassio', parents: ['scintilla', 'stellina'],
+          name: 'Galassio', element: 'cosmo', rarity: 'Leggendario',
+          desc: 'Sfreccia nello spazio come una stella cadente e fa surf sugli anelli di Saturno!',
+          traits: { body: 'star', primary: '#4f46e5', secondary: '#facc15', belly: '#c7d2fe', eyes: 'starry', mouth: 'grin', accHead: 'halo', accBack: 'rays', pattern: 'spots', cheeks: true }
+        },
+        {
+          id: 'unimelma', parents: ['melmetto', 'stellina'],
+          name: 'Unimelma', element: 'magia', rarity: 'Leggendario',
+          desc: 'Un unicorno di slime arcobaleno che lascia tracce di brillantini profumati ovunque!',
+          traits: { body: 'goo', primary: '#f472b6', secondary: '#fde047', belly: '#fbcfe8', eyes: 'starry', mouth: 'tongue', accHead: 'unicorn', accBack: 'aura', pattern: 'spots', cheeks: true }
+        },
+        {
+          id: 'dragonemega', parents: ['fiammino', 'fiammino'],
+          name: 'Dragone Mega', element: 'fuoco', rarity: 'Leggendario',
+          desc: 'Sembra un drago potentissimo ma invece del fuoco sputa pop-corn caldissimi!',
+          traits: { body: 'spiky', primary: '#dc2626', secondary: '#f97316', belly: '#fde047', eyes: 'happy2', mouth: 'fangs', accHead: 'horns', accBack: 'wings', pattern: 'belly', cheeks: false }
+        },
+        {
+          id: 'krakenino', parents: ['gocciolino', 'gocciolino'],
+          name: 'Krakenino', element: 'acqua', rarity: 'Epico',
+          desc: 'Ha otto braccia morbide morbide per dare otto abbracci tutti insieme!',
+          traits: { body: 'blob', primary: '#1d4ed8', secondary: '#38bdf8', belly: '#bae6fd', eyes: 'three', mouth: 'tinyo', accHead: 'crown', accBack: 'tentacles', pattern: 'spots', cheeks: true }
+        },
+        {
+          id: 'ghiacciopazzo', parents: ['fiammino', 'gelone'],
+          name: 'Caldofreddo', element: 'ghiaccio', rarity: 'Epico',
+          desc: 'Non sa mai se ha caldo o freddo, perciò mangia coni gelato alla pizza!',
+          traits: { body: 'crystal', primary: '#f43f5e', secondary: '#38bdf8', belly: '#e0f2fe', eyes: 'wink', mouth: 'grin', accHead: 'flame', accBack: 'aura', pattern: 'stripes', cheeks: true }
+        },
+        {
+          id: 'pinguotto', parents: ['gocciolino', 'gelone'],
+          name: 'Pinguotto', element: 'ghiaccio', rarity: 'Speciale',
+          desc: 'Scivola sulla pancia per chilometri interi urlando "WEEEEEEE!"',
+          traits: { body: 'pear', primary: '#1e3a8a', secondary: '#7dd3fc', belly: '#ffffff', eyes: 'cute2', mouth: 'beak', accHead: 'ice', accBack: 'none', pattern: 'belly', cheeks: true }
+        },
+        {
+          id: 'abetino', parents: ['fogliolina', 'gelone'],
+          name: 'Abetino', element: 'erba', rarity: 'Speciale',
+          desc: 'Profuma di menta fresca e biscotti, e porta sempre una stella luminosa in testa!',
+          traits: { body: 'spiky', primary: '#15803d', secondary: '#e0f2fe', belly: '#bbf7d0', eyes: 'happy2', mouth: 'smile', accHead: 'star', accBack: 'none', pattern: 'spots', cheeks: true }
+        },
+        {
+          id: 'cristallina', parents: ['gelone', 'stellina'],
+          name: 'Cristallina', element: 'ghiaccio', rarity: 'Leggendario',
+          desc: 'Canta note di cristallo così belle che fanno nevicare piccole stelle d’argento!',
+          traits: { body: 'crystal', primary: '#a855f7', secondary: '#67e8f9', belly: '#f3e8ff', eyes: 'starry', mouth: 'smile', accHead: 'crown', accBack: 'rays', pattern: 'belly', cheeks: true }
+        },
+        {
+          id: 'megabot', parents: ['scintilla', 'robottino'],
+          name: 'Mega-Bot 3000', element: 'robot', rarity: 'Leggendario',
+          desc: 'Un super robot turbo-carico che sa volare e fa i compiti in 2 secondi!',
+          traits: { body: 'robot', primary: '#f59e0b', secondary: '#22d3ee', belly: '#fef3c7', eyes: 'visor', mouth: 'grill', accHead: 'bolt', accBack: 'wings', pattern: 'screen', cheeks: false }
+        },
+        {
+          id: 'cyborgslime', parents: ['melmetto', 'robottino'],
+          name: 'Robo-Slime', element: 'robot', rarity: 'Epico',
+          desc: 'Metà robot di metallo e metà melma pazzerella: i suoi ingranaggi fanno "SPLOOSH!"',
+          traits: { body: 'robot', primary: '#65a30d', secondary: '#94a3b8', belly: '#bef264', eyes: 'three', mouth: 'tongue', accHead: 'spring', accBack: 'none', pattern: 'spots', cheeks: false }
+        },
+        {
+          id: 'astrobot', parents: ['stellina', 'robottino'],
+          name: 'Astro-Bot', element: 'cosmo', rarity: 'Leggendario',
+          desc: 'Esplora la galassia sul suo razzo personale cercando nuovi amici mostri!',
+          traits: { body: 'robot', primary: '#6366f1', secondary: '#f472b6', belly: '#e0e7ff', eyes: 'starry', mouth: 'grill', accHead: 'halo', accBack: 'wings', pattern: 'screen', cheeks: true }
+        },
+        {
+          id: 'vulcanorex', parents: ['fiammino', 'dinotto'],
+          name: 'Vulcano-Rex', element: 'dino', rarity: 'Leggendario',
+          desc: 'Un dinosauro di fuoco che cucina toast croccanti con un solo starnuto!',
+          traits: { body: 'spiky', primary: '#ea580c', secondary: '#fde047', belly: '#fed7aa', eyes: 'happy2', mouth: 'fangs', accHead: 'flame', accBack: 'wings', pattern: 'stripes', cheeks: false }
+        },
+        {
+          id: 'roborex', parents: ['robottino', 'dinotto'],
+          name: 'Robo-Rex', element: 'robot', rarity: 'Leggendario',
+          desc: 'Un dinosauro meccanico turbo-razzo con occhi laser che proiettano cartoni animati!',
+          traits: { body: 'robot', primary: '#059669', secondary: '#22d3ee', belly: '#a7f3d0', eyes: 'visor', mouth: 'fangs', accHead: 'horns', accBack: 'rays', pattern: 'screen', cheeks: false }
+        },
+        {
+          id: 'dinoslime', parents: ['melmetto', 'dinotto'],
+          name: 'Dino-Slime', element: 'dino', rarity: 'Epico',
+          desc: 'Un dinosauro rimbalzante di gelatina verde che fa salti alti quanto un palazzo!',
+          traits: { body: 'goo', primary: '#22c55e', secondary: '#a3e635', belly: '#dcfce7', eyes: 'three', mouth: 'fangs', accHead: 'horns', accBack: 'none', pattern: 'spots', cheeks: true }
+        },
+        {
+          id: 'gelatone', parents: ['gelone', 'ciambellino'],
+          name: 'Cono-Gelato', element: 'dolce', rarity: 'Epico',
+          desc: 'Un mostro gustosissimo a tre palline di gelato che non si scioglie mai nemmeno d’estate!',
+          traits: { body: 'cloud', primary: '#fb7185', secondary: '#67e8f9', belly: '#fef9c3', eyes: 'cute2', mouth: 'tongue', accHead: 'ice', accBack: 'aura', pattern: 'spots', cheeks: true }
+        },
+        {
+          id: 'tortamagia', parents: ['stellina', 'ciambellino'],
+          name: 'Torta-Magica', element: 'dolce', rarity: 'Leggendario',
+          desc: 'Esprime desideri segreti a ogni candelina che accende sulla sua testa!',
+          traits: { body: 'mushroom', primary: '#ec4899', secondary: '#fde047', belly: '#fef3c7', eyes: 'starry', mouth: 'smile', accHead: 'crown', accBack: 'rays', pattern: 'spots', cheeks: true }
+        },
+        {
+          id: 'caramellotto', parents: ['scintilla', 'ciambellino'],
+          name: 'Frizzantino', element: 'dolce', rarity: 'Speciale',
+          desc: 'È fatto di caramelle frizzanti che scoppiettano allegramente mentre balla!',
+          traits: { body: 'star', primary: '#f43f5e', secondary: '#facc15', belly: '#fecdd3', eyes: 'wink', mouth: 'grin', accHead: 'bolt', accBack: 'aura', pattern: 'spots', cheeks: true }
+        }
+      ];
+
+      /* =======================================================================
+         3. SFIDE DEL PROFESSORE (Missioni progressive per guidare il bambino)
+         ======================================================================= */
+      const MISSIONS = [
+        {
+          id: 'm1',
+          text: 'Fai la tua prima fusione! Metti 2 mostri nelle capsule e premi FONDI!',
+          check: (s) => Math.min(s.totalFusions, 1),
+          target: 1,
+          reward: 10
+        },
+        {
+          id: 'm2',
+          text: 'Prova a creare Vaporino: fondi 🔥 Fiammino + 💧 Gocciolino!',
+          check: (s) => s.discoveredIds.includes('vaporino') ? 1 : 0,
+          target: 1,
+          reward: 15
+        },
+        {
+          id: 'm3',
+          text: 'Fai 3 fusioni in totale per sbloccare il mostro ❄️ Gelone!',
+          check: (s) => Math.min(s.totalFusions, 3),
+          target: 3,
+          reward: 20
+        },
+        {
+          id: 'm4',
+          text: 'Crea un mostro di melma magica: 🧪 Melmetto + ✨ Stellina!',
+          check: (s) => s.discoveredIds.includes('unimelma') ? 1 : 0,
+          target: 1,
+          reward: 20
+        },
+        {
+          id: 'm5',
+          text: 'Fai 6 fusioni in totale per sbloccare il mostro 🤖 Robottino!',
+          check: (s) => Math.min(s.totalFusions, 6),
+          target: 6,
+          reward: 25
+        },
+        {
+          id: 'm6',
+          text: 'Inventa un MOSTRO IBRIDO! Fondi due mostri speciali o diversi tra loro!',
+          check: (s) => Math.min(s.hybrids.length, 1),
+          target: 1,
+          reward: 25
+        },
+        {
+          id: 'm7',
+          text: 'Vinci una Gara di Energia nella 🏆 Arena dei Mostri!',
+          check: (s) => Math.min(s.arenaWins || 0, 1),
+          target: 1,
+          reward: 25
+        },
+        {
+          id: 'm8',
+          text: 'Sblocca un Cappello o Occhiali nel 🎁 Negozio Premi!',
+          check: (s) => Math.min((s.unlockedAccessories || []).length, 1),
+          target: 1,
+          reward: 20
+        },
+        {
+          id: 'm9',
+          text: 'Fai 9 fusioni per sbloccare il dinosauro 🦖 Dinotto!',
+          check: (s) => Math.min(s.totalFusions, 9),
+          target: 9,
+          reward: 30
+        },
+        {
+          id: 'm10',
+          text: 'Scopri 12 Mostri Speciali nell’Album della Mostropedia!',
+          check: (s) => Math.min(countSpecialsFound(s), 12),
+          target: 12,
+          reward: 40
+        },
+        {
+          id: 'm11',
+          text: 'Diventa Gran Scienziato: scopri tutti i 30 Mostri Speciali!',
+          check: (s) => Math.min(countSpecialsFound(s), SPECIAL_RECIPES.length),
+          target: SPECIAL_RECIPES.length,
+          reward: 100
+        }
+      ];
+
+      /* =======================================================================
+         4. STATO DEL GIOCO & PERSISTENZA (LOCALSTORAGE)
+         ======================================================================= */
+      const STORAGE_KEY = 'fabbrica_mostri_save_v1';
+
+      function getDefaultState() {
+        return {
+          discoveredIds: ['fiammino', 'gocciolino', 'fogliolina', 'scintilla', 'melmetto', 'stellina'],
+          hybrids: [],            // Mostri ibridi creati proceduralmente
+          customNames: {},        // Eventuali nomi cambiati dal bambino
+          unlockedAccessories: [],// Accessori comprati con le stelle
+          wornAccessories: {},    // Mappa monsterId -> accessoryId
+          stars: 0,
+          totalFusions: 0,
+          arenaWins: 0,
+          eggsHatched: 0,
+          completedMissions: []
+        };
+      }
+
+      let state = loadState();
+      let pods = [null, null];     // ID dei 2 mostri attualmente nelle capsule
+      let currentFilter = 'all';   // Filtro inventario
+      let isFusing = false;        // Blocca input durante l'animazione
+      let currentRevealId = null;  // ID del mostro mostrato nella modale
+      let albumTab = 'specials';   // Tab attiva nella Mostropedia
+
+      // Stato Uovo Misterioso & Arena
+      let eggTaps = 0;
+      let eggHatching = false;
+      let arenaState = {
+        active: false,
+        timerId: null,
+        enemyLoopId: null,
+        timeLeft: 10,
+        tug: 50,         // 0 = perde, 100 = vince
+        superCharge: 0,
+        playerMonster: null,
+        enemyMonster: null
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            ...getDefaultState(),
+            ...parsed,
+            discoveredIds: Array.isArray(parsed.discoveredIds) ? parsed.discoveredIds : getDefaultState().discoveredIds,
+            hybrids: Array.isArray(parsed.hybrids) ? parsed.hybrids : [],
+            customNames: parsed.customNames || {},
+            unlockedAccessories: Array.isArray(parsed.unlockedAccessories) ? parsed.unlockedAccessories : [],
+            wornAccessories: parsed.wornAccessories || {},
+            completedMissions: Array.isArray(parsed.completedMissions) ? parsed.completedMissions : []
+          };
+        } catch (err) {
+          console.warn('Errore caricamento salvataggio:', err);
+          return getDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Impossibile salvare:', err);
+        }
+      }
+
+      /** Restituisce tutti i mostri conosciuti (Base + Speciali + Ibridi) per ID */
+      function getMonsterById(id) {
+        const base = BASE_MONSTERS.find(m => m.id === id);
+        if (base) return applyCustomName(base);
+        const spec = SPECIAL_RECIPES.find(m => m.id === id);
+        if (spec) return applyCustomName({ ...spec, category: 'special' });
+        const hyb = state.hybrids.find(m => m.id === id);
+        if (hyb) return applyCustomName(hyb);
+        return null;
+      }
+
+      function applyCustomName(monster) {
+        if (state.customNames && state.customNames[monster.id]) {
+          return { ...monster, name: state.customNames[monster.id] };
+        }
+        return monster;
+      }
+
+      function countSpecialsFound(s = state) {
+        return SPECIAL_RECIPES.filter(r => s.discoveredIds.includes(r.id)).length;
+      }
+
+      /** Calcola 3 statistiche giocose per l'Arena (Velocità, Potenza, Magia) */
+      function getMonsterStats(monster) {
+        const seed = hashString(monster.id + '_stats');
+        const bonus = monster.rarity.includes('MITICO') ? 22
+          : monster.rarity.includes('Leggendario') ? 16
+          : monster.rarity.includes('Epico') ? 11
+          : monster.category === 'base' ? 4 : 8;
+        return {
+          speed: Math.min(99, 55 + (seed % 25) + bonus),
+          power: Math.min(99, 55 + ((seed >> 3) % 25) + bonus),
+          magic: Math.min(99, 55 + ((seed >> 6) % 25) + bonus)
+        };
+      }
+
+      /** Restituisce il grado di Scienziato del bambino in base a fusioni e scoperte */
+      function getScientistRank() {
+        const total = state.discoveredIds.length + state.hybrids.length;
+        if (total >= 35) return '👑 Re dei Mostri';
+        if (total >= 24) return '🚀 Super Genio';
+        if (total >= 15) return '⚡ Capo Inventore';
+        if (total >= 9)  return '🧪 Giovane Scienziato';
+        return '🧑‍🔬 Apprendista';
+      }
+
+      /* =======================================================================
+         5. GENERATORE PROCEDURALE DI MOSTRI IBRIDI (NESSUNA FUSIONE FALLISCE!)
+         Se il bambino combina 2 mostri senza ricetta fissa, la fabbrica fonde
+         i loro geni, colori, nomi e superpoteri in un nuovissimo ibrido!
+         ======================================================================= */
+      function hashString(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return Math.abs(h);
+      }
+
+      /** Mescola due nomi italiani in un nome buffo da mostro */
+      function blendMonsterNames(nameA, nameB) {
+        const cleanA = nameA.replace(/[^a-zA-ZàèéìòùÀÈÉÌÒÙ]/g, '');
+        const cleanB = nameB.replace(/[^a-zA-ZàèéìòùÀÈÉÌÒÙ]/g, '');
+        if (cleanA.toLowerCase() === cleanB.toLowerCase()) {
+          return 'Super ' + cleanA;
+        }
+        const cutA = Math.max(3, Math.ceil(cleanA.length * 0.52));
+        const cutB = Math.floor(cleanB.length * 0.45);
+        let partA = cleanA.slice(0, cutA);
+        let partB = cleanB.slice(cutB).toLowerCase();
+        // Evita troppe vocali o consonanti uguali al punto di giunzione
+        if (partA.slice(-1).toLowerCase() === partB.charAt(0)) {
+          partB = partB.slice(1);
+        }
+        let combined = partA + partB;
+        if (combined.length > 14) combined = combined.slice(0, 14);
+        return combined.charAt(0).toUpperCase() + combined.slice(1);
+      }
+
+      /** Crea una descrizione simpatica in base agli elementi dei genitori */
+      function buildHybridDesc(mA, mB, seed) {
+        const actions = [
+          'adora saltare sui tappeti elastici facendo',
+          'quando ride forte fa comparire',
+          'ama costruire castelli giganti usando',
+          'di notte balla la disco-music lanciando',
+          'ha il superpotere segreto di trasformare i broccoli in',
+          'saluta tutti i suoi amici soffiando'
+        ];
+        const effects = {
+          fuoco: 'scintille caldissime',
+          acqua: 'bolle giganti arcobaleno',
+          erba: 'fiori profumati e foglie salterine',
+          elettrico: 'lampi gialli che fanno il solletico',
+          melma: 'slime super rimbalzante',
+          magia: 'stelle glitterate e polvere fatata',
+          ghiaccio: 'fiocchi di neve alla fragola',
+          robot: 'ingranaggi musicali BIP-BOP',
+          dino: 'impronte di T-Rex luminose',
+          dolce: 'zuccherini e caramelle arcobaleno',
+          cosmo: 'piccoli pianeti colorati'
+        };
+        const act = actions[seed % actions.length];
+        const ef1 = effects[mA.element] || 'bolle magiche';
+        const ef2 = effects[mB.element] || 'stelline luminose';
+        return `Nato da ${mA.name} e ${mB.name}: ${act} ${ef1} miste a ${ef2}!`;
+      }
+
+      /** Fonde due mostri: cerca prima tra le 24 Ricette Speciali, poi crea un Ibrido! */
+      function computeFusion(idA, idB) {
+        const pairKey = [idA, idB].sort().join('+');
+
+        // 1. Controlla se esiste una Ricetta Speciale
+        const special = SPECIAL_RECIPES.find(r => {
+          const rKey = [...r.parents].sort().join('+');
+          return rKey === pairKey;
+        });
+        if (special) {
+          return { ...special, category: 'special' };
+        }
+
+        // 2. Controlla se l'ibrido è già stato creato in precedenza
+        const hybridId = 'hyb_' + hashString(pairKey).toString(36);
+        const existingHybrid = state.hybrids.find(h => h.id === hybridId);
+        if (existingHybrid) {
+          return existingHybrid;
+        }
+
+        // 3. Genera un nuovissimo Mostro Ibrido deterministico
+        const mA = getMonsterById(idA);
+        const mB = getMonsterById(idB);
+        const seed = hashString(pairKey);
+
+        const bodies = [mA.traits.body, mB.traits.body];
+        const eyesPool = [mA.traits.eyes, mB.traits.eyes, 'three', 'starry', 'cyclops'];
+        const mouthsPool = [mA.traits.mouth, mB.traits.mouth, 'grin', 'tongue', 'fangs'];
+        const backPool = [mA.traits.accBack, mB.traits.accBack, 'wings', 'aura', 'rays', 'tentacles'];
+        const headPool = [mA.traits.accHead, mB.traits.accHead, 'horns', 'crown', 'unicorn', 'bolt'];
+
+        // Calcola la generazione (più fondi ibridi tra loro, più diventano rari!)
+        const genA = mA.gen || (mA.category === 'special' ? 2 : 1);
+        const genB = mB.gen || (mB.category === 'special' ? 2 : 1);
+        const gen = Math.min(5, Math.max(genA, genB) + 1);
+
+        let rarity = 'Ibrido Raro';
+        if (gen === 3) rarity = 'Ibrido Epico';
+        if (gen === 4) rarity = 'Ibrido Leggendario';
+        if (gen >= 5) rarity = 'Ibrido MITICO 🌈';
+
+        // Sceglie i tratti combinati dai due genitori
+        const traits = {
+          body: bodies[seed % 2],
+          primary: seed % 3 === 0 ? mB.traits.primary : mA.traits.primary,
+          secondary: seed % 3 === 0 ? mA.traits.secondary : mB.traits.secondary,
+          belly: mB.traits.belly || mA.traits.belly,
+          eyes: eyesPool[seed % eyesPool.length],
+          mouth: mouthsPool[(seed >> 2) % mouthsPool.length],
+          accHead: headPool[(seed >> 3) % headPool.length],
+          accBack: (mA.traits.accBack !== 'none' ? mA.traits.accBack : (mB.traits.accBack !== 'none' ? mB.traits.accBack : backPool[(seed >> 4) % backPool.length])),
+          pattern: (seed % 2 === 0) ? mA.traits.pattern : mB.traits.pattern,
+          cheeks: true
+        };
+
+        return {
+          id: hybridId,
+          name: blendMonsterNames(mA.name, mB.name),
+          element: (seed % 2 === 0) ? mA.element : mB.element,
+          category: 'hybrid',
+          rarity: rarity,
+          gen: gen,
+          parents: [mA.name, mB.name],
+          desc: buildHybridDesc(mA, mB, seed),
+          traits: traits
+        };
+      }
+
+      /* =======================================================================
+         6. RENDERER SVG PROCEDURALE DEI MOSTRI
+         Disegna mostri cartoon ad alta definizione, colorati e animati.
+         ======================================================================= */
+      function renderMonsterSVG(traits, uniqueSuffix = '', silhouette = false, accessoryId = null) {
+        const uid = 'm_' + uniqueSuffix + '_' + Math.random().toString(36).slice(2, 7);
+        const outline = silhouette ? '#0f172a' : '#261447';
+        const pColor = silhouette ? '#1e1b4b' : traits.primary;
+        const sColor = silhouette ? '#312e81' : traits.secondary;
+        const bColor = silhouette ? '#1e1b4b' : traits.belly;
+
+        // --- Strato 1: Accessori posteriori (Ali, Raggi, Aura, Tentacoli) ---
+        let backSvg = '';
+        if (traits.accBack === 'wings') {
+          backSvg = `
+            <path d="M36 74 C6 46, 6 95, 34 94 Z" fill="${sColor}" stroke="${outline}" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M104 74 C134 46, 134 95, 106 94 Z" fill="${sColor}" stroke="${outline}" stroke-width="4" stroke-linejoin="round"/>
+          `;
+        } else if (traits.accBack === 'rays' && !silhouette) {
+          backSvg = `
+            <g stroke="${sColor}" stroke-width="5" stroke-linecap="round" opacity="0.85">
+              <line x1="70" y1="14" x2="70" y2="28"/>
+              <line x1="70" y1="122" x2="70" y2="132"/>
+              <line x1="14" y1="74" x2="26" y2="74"/>
+              <line x1="114" y1="74" x2="126" y2="74"/>
+              <line x1="28" y1="34" x2="38" y2="44"/>
+              <line x1="112" y1="34" x2="102" y2="44"/>
+              <line x1="28" y1="112" x2="38" y2="102"/>
+              <line x1="112" y1="112" x2="102" y2="102"/>
+            </g>
+          `;
+        } else if (traits.accBack === 'aura' && !silhouette) {
+          backSvg = `<circle cx="70" cy="76" r="54" fill="${sColor}" opacity="0.25"/>`;
+        } else if (traits.accBack === 'tentacles') {
+          backSvg = `
+            <path d="M35 104 Q16 118 28 126 Q38 128 45 112" fill="${pColor}" stroke="${outline}" stroke-width="4" stroke-linecap="round"/>
+            <path d="M105 104 Q124 118 112 126 Q102 128 95 112" fill="${pColor}" stroke="${outline}" stroke-width="4" stroke-linecap="round"/>
+            <path d="M48 112 Q42 128 54 128 Q60 124 62 114" fill="${sColor}" stroke="${outline}" stroke-width="4" stroke-linecap="round"/>
+            <path d="M92 112 Q98 128 86 128 Q80 124 78 114" fill="${sColor}" stroke="${outline}" stroke-width="4" stroke-linecap="round"/>
+          `;
+        }
+
+        // --- Strato 2: Forma del Corpo ---
+        let bodyPath = '';
+        switch (traits.body) {
+          case 'spiky':
+            bodyPath = `<path d="M70 28 L83 42 L102 36 L100 56 L116 68 L104 84 L110 104 L90 112 L70 118 L50 112 L30 104 L36 84 L24 68 L40 56 L38 36 L57 42 Z" fill="url(#${uid})" stroke="${outline}" stroke-width="4.5" stroke-linejoin="round"/>`;
+            break;
+          case 'teardrop':
+            bodyPath = `<path d="M70 24 C96 52, 112 72, 108 94 C104 114, 88 120, 70 120 C52 120, 36 114, 32 94 C28 72, 44 52, 70 24 Z" fill="url(#${uid})" stroke="${outline}" stroke-width="4.5" stroke-linejoin="round"/>`;
+            break;
+          case 'pear':
+            bodyPath = `<path d="M70 32 C88 32, 95 48, 98 64 C106 78, 112 96, 102 110 C92 120, 48 120, 38 110 C28 96, 34 78, 42 64 C45 48, 52 32, 70 32 Z" fill="url(#${uid})" stroke="${outline}" stroke-width="4.5"/>`;
+            break;
+          case 'star':
+            bodyPath = `<path d="M70 26 L84 48 L112 52 L94 74 L102 106 L70 96 L38 106 L46 74 L28 52 L56 48 Z" fill="url(#${uid})" stroke="${outline}" stroke-width="4.5" stroke-linejoin="round"/>`;
+            break;
+          case 'goo':
+            bodyPath = `<path d="M36 92 C28 64, 42 36, 70 36 C98 36, 112 64, 104 92 C112 104, 118 116, 102 118 C92 118, 88 110, 80 116 C72 122, 62 116, 54 118 C36 122, 24 108, 36 92 Z" fill="url(#${uid})" stroke="${outline}" stroke-width="4.5" stroke-linejoin="round"/>`;
+            break;
+          case 'cloud':
+            bodyPath = `<path d="M40 106 C24 106, 20 84, 34 74 C28 54, 46 38, 64 44 C72 30, 96 34, 98 52 C116 54, 120 78, 108 90 C114 104, 98 114, 84 110 C74 118, 54 116, 40 106 Z" fill="url(#${uid})" stroke="${outline}" stroke-width="4.5" stroke-linejoin="round"/>`;
+            break;
+          case 'crystal':
+            bodyPath = `<polygon points="70,26 106,52 102,98 70,118 38,98 34,52" fill="url(#${uid})" stroke="${outline}" stroke-width="4.5" stroke-linejoin="round"/>`;
+            break;
+          case 'robot':
+            bodyPath = `<rect x="34" y="38" width="72" height="76" rx="18" fill="url(#${uid})" stroke="${outline}" stroke-width="4.5"/>`;
+            break;
+          case 'mushroom':
+            bodyPath = `
+              <rect x="48" y="68" width="44" height="48" rx="16" fill="${bColor}" stroke="${outline}" stroke-width="4.5"/>
+              <path d="M24 74 C24 34, 116 34, 116 74 C116 82, 24 82, 24 74 Z" fill="url(#${uid})" stroke="${outline}" stroke-width="4.5"/>
+            `;
+            break;
+          default: // blob tondo coccoloso
+            bodyPath = `<rect x="30" y="34" width="80" height="82" rx="38" fill="url(#${uid})" stroke="${outline}" stroke-width="4.5"/>`;
+        }
+
+        // --- Zampette e braccine carine ---
+        let limbsSvg = '';
+        if (traits.body !== 'goo' && traits.accBack !== 'tentacles') {
+          limbsSvg = `
+            <ellipse cx="48" cy="116" rx="10" ry="7" fill="${pColor}" stroke="${outline}" stroke-width="4"/>
+            <ellipse cx="92" cy="116" rx="10" ry="7" fill="${pColor}" stroke="${outline}" stroke-width="4"/>
+          `;
+        }
+
+        // --- Strato 3: Motivo pancia / macchie / schermo robot ---
+        let patternSvg = '';
+        if (!silhouette) {
+          if (traits.pattern === 'belly' && traits.body !== 'mushroom') {
+            patternSvg = `<ellipse cx="70" cy="94" rx="22" ry="15" fill="${bColor}" opacity="0.82"/>`;
+          } else if (traits.pattern === 'spots') {
+            patternSvg = `
+              <circle cx="48" cy="54" r="6" fill="${sColor}" opacity="0.75"/>
+              <circle cx="94" cy="58" r="7" fill="${sColor}" opacity="0.75"/>
+              <circle cx="88" cy="96" r="5" fill="${sColor}" opacity="0.75"/>
+            `;
+          } else if (traits.pattern === 'stripes') {
+            patternSvg = `
+              <path d="M44 90 Q70 98 96 90" fill="none" stroke="${sColor}" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+              <path d="M50 101 Q70 107 90 101" fill="none" stroke="${sColor}" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+            `;
+          } else if (traits.pattern === 'screen') {
+            patternSvg = `
+              <rect x="50" y="88" width="40" height="16" rx="6" fill="#0f172a" stroke="${outline}" stroke-width="2.5"/>
+              <circle cx="60" cy="96" r="3" fill="#4ade80"/>
+              <circle cx="70" cy="96" r="3" fill="#facc15"/>
+              <circle cx="80" cy="96" r="3" fill="#f43f5e"/>
+            `;
+          }
+        }
+
+        // --- Strato 4: Occhi espressivi (con animazione battito di ciglia) ---
+        let eyesSvg = '';
+        const eyeY = traits.body === 'mushroom' ? 84 : 66;
+        if (silhouette) {
+          eyesSvg = `
+            <text x="70" y="84" text-anchor="middle" font-size="38" font-weight="900" fill="#a855f7" opacity="0.9">?</text>
+          `;
+        } else {
+          switch (traits.eyes) {
+            case 'cyclops':
+              eyesSvg = `
+                <g class="monster-eyes">
+                  <circle cx="70" cy="${eyeY}" r="16" fill="#ffffff" stroke="${outline}" stroke-width="3.5"/>
+                  <circle cx="70" cy="${eyeY}" r="8.5" fill="#1e1b4b"/>
+                  <circle cx="74" cy="${eyeY - 4}" r="3.5" fill="#ffffff"/>
+                </g>
+              `;
+              break;
+            case 'three':
+              eyesSvg = `
+                <g class="monster-eyes">
+                  <circle cx="51" cy="${eyeY + 3}" r="9.5" fill="#ffffff" stroke="${outline}" stroke-width="3"/>
+                  <circle cx="51" cy="${eyeY + 3}" r="4.8" fill="#1e1b4b"/>
+                  <circle cx="53" cy="${eyeY + 1}" r="2" fill="#ffffff"/>
+                  <circle cx="70" cy="${eyeY - 6}" r="10.5" fill="#ffffff" stroke="${outline}" stroke-width="3"/>
+                  <circle cx="70" cy="${eyeY - 6}" r="5.2" fill="#1e1b4b"/>
+                  <circle cx="72" cy="${eyeY - 8}" r="2.2" fill="#ffffff"/>
+                  <circle cx="89" cy="${eyeY + 3}" r="9.5" fill="#ffffff" stroke="${outline}" stroke-width="3"/>
+                  <circle cx="89" cy="${eyeY + 3}" r="4.8" fill="#1e1b4b"/>
+                  <circle cx="91" cy="${eyeY + 1}" r="2" fill="#ffffff"/>
+                </g>
+              `;
+              break;
+            case 'starry':
+              eyesSvg = `
+                <g class="monster-eyes">
+                  <circle cx="54" cy="${eyeY}" r="11" fill="#1e1b4b"/>
+                  <circle cx="50" cy="${eyeY - 4}" r="3.8" fill="#ffffff"/>
+                  <circle cx="57" cy="${eyeY + 4}" r="2" fill="#fde047"/>
+                  <circle cx="86" cy="${eyeY}" r="11" fill="#1e1b4b"/>
+                  <circle cx="82" cy="${eyeY - 4}" r="3.8" fill="#ffffff"/>
+                  <circle cx="89" cy="${eyeY + 4}" r="2" fill="#fde047"/>
+                </g>
+              `;
+              break;
+            case 'visor':
+              eyesSvg = `
+                <rect x="44" y="${eyeY - 11}" width="52" height="22" rx="10" fill="#0f172a" stroke="${outline}" stroke-width="3.5"/>
+                <circle cx="57" cy="${eyeY}" r="5.5" fill="#22d3ee"/>
+                <circle cx="83" cy="${eyeY}" r="5.5" fill="#22d3ee"/>
+                <circle cx="59" cy="${eyeY - 2}" r="2" fill="#ffffff"/>
+                <circle cx="85" cy="${eyeY - 2}" r="2" fill="#ffffff"/>
+              `;
+              break;
+            case 'wink':
+              eyesSvg = `
+                <g class="monster-eyes">
+                  <circle cx="54" cy="${eyeY}" r="10.5" fill="#ffffff" stroke="${outline}" stroke-width="3"/>
+                  <circle cx="55" cy="${eyeY}" r="5.5" fill="#1e1b4b"/>
+                  <circle cx="57" cy="${eyeY - 2.5}" r="2.2" fill="#ffffff"/>
+                  <path d="M77 ${eyeY + 1} Q86 ${eyeY - 9} 95 ${eyeY + 1}" fill="none" stroke="${outline}" stroke-width="4.5" stroke-linecap="round"/>
+                </g>
+              `;
+              break;
+            case 'happy2':
+              eyesSvg = `
+                <g class="monster-eyes">
+                  <circle cx="54" cy="${eyeY}" r="10" fill="#ffffff" stroke="${outline}" stroke-width="3"/>
+                  <circle cx="55" cy="${eyeY}" r="5.5" fill="#1e1b4b"/>
+                  <circle cx="57" cy="${eyeY - 2.5}" r="2.3" fill="#ffffff"/>
+                  <circle cx="86" cy="${eyeY}" r="10" fill="#ffffff" stroke="${outline}" stroke-width="3"/>
+                  <circle cx="85" cy="${eyeY}" r="5.5" fill="#1e1b4b"/>
+                  <circle cx="87" cy="${eyeY - 2.5}" r="2.3" fill="#ffffff"/>
+                </g>
+              `;
+              break;
+            default: // big2 o cute2
+              eyesSvg = `
+                <g class="monster-eyes">
+                  <circle cx="54" cy="${eyeY}" r="11.5" fill="#ffffff" stroke="${outline}" stroke-width="3.2"/>
+                  <circle cx="56" cy="${eyeY}" r="6.2" fill="#1e1b4b"/>
+                  <circle cx="58" cy="${eyeY - 3}" r="2.8" fill="#ffffff"/>
+                  <circle cx="86" cy="${eyeY}" r="11.5" fill="#ffffff" stroke="${outline}" stroke-width="3.2"/>
+                  <circle cx="84" cy="${eyeY}" r="6.2" fill="#1e1b4b"/>
+                  <circle cx="86" cy="${eyeY - 3}" r="2.8" fill="#ffffff"/>
+                </g>
+              `;
+          }
+        }
+
+        // --- Guanciotte rosa ---
+        let cheeksSvg = '';
+        if (!silhouette && traits.cheeks) {
+          const cheekY = eyeY + 13;
+          cheeksSvg = `
+            <ellipse cx="42" cy="${cheekY}" rx="6.5" ry="3.8" fill="#fb7185" opacity="0.65"/>
+            <ellipse cx="98" cy="${cheekY}" rx="6.5" ry="3.8" fill="#fb7185" opacity="0.65"/>
+          `;
+        }
+
+        // --- Strato 5: Bocca ---
+        let mouthSvg = '';
+        const mouthY = traits.body === 'mushroom' ? 100 : 84;
+        if (!silhouette) {
+          switch (traits.mouth) {
+            case 'grin':
+              mouthSvg = `
+                <path d="M54 ${mouthY - 2} Q70 ${mouthY + 15} 86 ${mouthY - 2} Z" fill="#4c0519" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="60,${mouthY - 1} 64,${mouthY + 5} 68,${mouthY - 1}" fill="#ffffff"/>
+                <polygon points="72,${mouthY - 1} 76,${mouthY + 5} 80,${mouthY - 1}" fill="#ffffff"/>
+              `;
+              break;
+            case 'tongue':
+              mouthSvg = `
+                <path d="M56 ${mouthY} Q70 ${mouthY + 10} 84 ${mouthY}" fill="none" stroke="${outline}" stroke-width="4" stroke-linecap="round"/>
+                <path d="M64 ${mouthY + 4} Q70 ${mouthY + 18} 76 ${mouthY + 4} Z" fill="#fb7185" stroke="${outline}" stroke-width="2.5"/>
+              `;
+              break;
+            case 'fangs':
+              mouthSvg = `
+                <path d="M56 ${mouthY + 1} Q70 ${mouthY + 10} 84 ${mouthY + 1}" fill="none" stroke="${outline}" stroke-width="4" stroke-linecap="round"/>
+                <polygon points="58,${mouthY + 2} 62,${mouthY + 10} 66,${mouthY + 4}" fill="#ffffff" stroke="${outline}" stroke-width="2"/>
+                <polygon points="82,${mouthY + 2} 78,${mouthY + 10} 74,${mouthY + 4}" fill="#ffffff" stroke="${outline}" stroke-width="2"/>
+              `;
+              break;
+            case 'tinyo':
+              mouthSvg = `<circle cx="70" cy="${mouthY + 3}" r="5.5" fill="#4c0519" stroke="${outline}" stroke-width="3"/>`;
+              break;
+            case 'grill':
+              mouthSvg = `
+                <rect x="56" y="${mouthY - 3}" width="28" height="9" rx="4" fill="#cbd5e1" stroke="${outline}" stroke-width="2.5"/>
+                <line x1="63" y1="${mouthY - 3}" x2="63" y2="${mouthY + 6}" stroke="${outline}" stroke-width="2"/>
+                <line x1="70" y1="${mouthY - 3}" x2="70" y2="${mouthY + 6}" stroke="${outline}" stroke-width="2"/>
+                <line x1="77" y1="${mouthY - 3}" x2="77" y2="${mouthY + 6}" stroke="${outline}" stroke-width="2"/>
+              `;
+              break;
+            case 'beak':
+              mouthSvg = `<polygon points="62,${mouthY - 2} 78,${mouthY - 2} 70,${mouthY + 9}" fill="#fbbf24" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>`;
+              break;
+            default: // smile
+              mouthSvg = `<path d="M58 ${mouthY} Q70 ${mouthY + 11} 82 ${mouthY}" fill="none" stroke="${outline}" stroke-width="4" stroke-linecap="round"/>`;
+          }
+        }
+
+        // --- Strato 6: Accessori sulla Testa ---
+        let headSvg = '';
+        if (!silhouette) {
+          switch (traits.accHead) {
+            case 'flame':
+              headSvg = `<path d="M70 6 C80 18, 86 24, 78 34 C74 38, 66 38, 62 34 C54 24, 62 16, 70 6 Z" fill="#facc15" stroke="${outline}" stroke-width="3.5"/>`;
+              break;
+            case 'drop':
+              headSvg = `<path d="M70 8 C78 20, 80 28, 70 30 C60 28, 62 20, 70 8 Z" fill="#38bdf8" stroke="${outline}" stroke-width="3.5"/>`;
+              break;
+            case 'sprout':
+              headSvg = `
+                <path d="M70 34 Q70 20 70 16" stroke="${outline}" stroke-width="4" stroke-linecap="round"/>
+                <path d="M70 22 C54 10, 48 24, 66 28 Z" fill="#4ade80" stroke="${outline}" stroke-width="3"/>
+                <path d="M70 22 C86 10, 92 24, 74 28 Z" fill="#86efac" stroke="${outline}" stroke-width="3"/>
+              `;
+              break;
+            case 'bolt':
+              headSvg = `<polygon points="72,6 58,24 69,24 64,38 82,19 71,19" fill="#fde047" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>`;
+              break;
+            case 'antennae':
+              headSvg = `
+                <path d="M54 38 Q44 20 46 16" fill="none" stroke="${outline}" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="46" cy="15" r="6" fill="${sColor}" stroke="${outline}" stroke-width="3"/>
+                <path d="M86 38 Q96 20 94 16" fill="none" stroke="${outline}" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="94" cy="15" r="6" fill="${sColor}" stroke="${outline}" stroke-width="3"/>
+              `;
+              break;
+            case 'crown':
+              headSvg = `<polygon points="50,36 53,16 63,25 70,12 77,25 87,16 90,36" fill="#facc15" stroke="${outline}" stroke-width="3.5" stroke-linejoin="round"/>`;
+              break;
+            case 'unicorn':
+              headSvg = `<polygon points="62,36 70,6 78,36" fill="#fde047" stroke="${outline}" stroke-width="3.5" stroke-linejoin="round"/>`;
+              break;
+            case 'horns':
+              headSvg = `
+                <path d="M48 40 C36 28, 36 16, 46 14 C46 22, 52 30, 58 36 Z" fill="#fef08a" stroke="${outline}" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M92 40 C104 28, 104 16, 94 14 C94 22, 88 30, 82 36 Z" fill="#fef08a" stroke="${outline}" stroke-width="3.5" stroke-linejoin="round"/>
+              `;
+              break;
+            case 'halo':
+              headSvg = `<ellipse cx="70" cy="18" rx="22" ry="6.5" fill="none" stroke="#fde047" stroke-width="4.5"/>`;
+              break;
+            case 'ice':
+              headSvg = `
+                <polygon points="56,34 62,14 68,34" fill="#cffafe" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="66,32 72,8 78,32" fill="#67e8f9" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+                <polygon points="75,34 83,16 88,34" fill="#cffafe" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
+              `;
+              break;
+            case 'spring':
+              headSvg = `
+                <path d="M70 38 L64 31 L76 25 L64 19 L70 14" fill="none" stroke="${outline}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="70" cy="11" r="6" fill="#ef4444" stroke="${outline}" stroke-width="3"/>
+              `;
+              break;
+            case 'star':
+              headSvg = `<polygon points="70,6 74,16 85,16 76,22 79,32 70,26 61,32 64,22 55,16 66,16" fill="#fde047" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>`;
+              break;
+          }
+        }
+
+        // --- Strato 7: Accessori Sbloccabili dal Negozio (Occhiali, Cappelli, Cuffie!) ---
+        let wornSvg = '';
+        if (!silhouette && accessoryId) {
+          switch (accessoryId) {
+            case 'shades':
+              wornSvg = `
+                <g>
+                  <rect x="38" y="${eyeY - 10}" width="27" height="17" rx="5" fill="#0f172a" stroke="#facc15" stroke-width="3"/>
+                  <rect x="75" y="${eyeY - 10}" width="27" height="17" rx="5" fill="#0f172a" stroke="#facc15" stroke-width="3"/>
+                  <line x1="65" y1="${eyeY - 3}" x2="75" y2="${eyeY - 3}" stroke="#facc15" stroke-width="3.5"/>
+                  <line x1="43" y1="${eyeY - 5}" x2="51" y2="${eyeY + 2}" stroke="#ffffff" stroke-width="2.5" opacity="0.65" stroke-linecap="round"/>
+                  <line x1="80" y1="${eyeY - 5}" x2="88" y2="${eyeY + 2}" stroke="#ffffff" stroke-width="2.5" opacity="0.65" stroke-linecap="round"/>
+                </g>
+              `;
+              break;
+            case 'bowtie':
+              wornSvg = `
+                <g transform="translate(0, 4)">
+                  <polygon points="52,96 70,104 52,112" fill="#f43f5e" stroke="${outline}" stroke-width="2.8" stroke-linejoin="round"/>
+                  <polygon points="88,96 70,104 88,112" fill="#f43f5e" stroke="${outline}" stroke-width="2.8" stroke-linejoin="round"/>
+                  <circle cx="70" cy="104" r="5" fill="#fb7185" stroke="${outline}" stroke-width="2.8"/>
+                </g>
+              `;
+              break;
+            case 'tophat':
+              wornSvg = `
+                <g>
+                  <ellipse cx="70" cy="34" rx="28" ry="6.5" fill="#1e1b4b" stroke="${outline}" stroke-width="3"/>
+                  <rect x="52" y="8" width="36" height="26" rx="5" fill="#312e81" stroke="${outline}" stroke-width="3"/>
+                  <rect x="52" y="25" width="36" height="6" fill="#ec4899"/>
+                </g>
+              `;
+              break;
+            case 'cap':
+              wornSvg = `
+                <g>
+                  <path d="M44 38 C44 16, 96 16, 96 38 Z" fill="#ef4444" stroke="${outline}" stroke-width="3.2"/>
+                  <path d="M74 36 C92 34, 108 38, 106 43 C98 46, 80 42, 70 40 Z" fill="#b91c1c" stroke="${outline}" stroke-width="3"/>
+                  <circle cx="70" cy="28" r="5" fill="#facc15"/>
+                </g>
+              `;
+              break;
+            case 'headphones':
+              wornSvg = `
+                <g>
+                  <path d="M30 68 C26 24, 114 24, 110 68" fill="none" stroke="#22d3ee" stroke-width="6.5" stroke-linecap="round"/>
+                  <rect x="20" y="56" width="13" height="24" rx="6" fill="#ec4899" stroke="${outline}" stroke-width="3"/>
+                  <rect x="107" y="56" width="13" height="24" rx="6" fill="#ec4899" stroke="${outline}" stroke-width="3"/>
+                </g>
+              `;
+              break;
+            case 'pirate':
+              wornSvg = `
+                <g>
+                  <path d="M36 38 C42 12, 98 12, 104 38 Q70 30 36 38 Z" fill="#1e293b" stroke="${outline}" stroke-width="3.2" stroke-linejoin="round"/>
+                  <circle cx="70" cy="24" r="5.5" fill="#ffffff"/>
+                  <line x1="63" y1="29" x2="77" y2="19" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="63" y1="19" x2="77" y2="29" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+              `;
+              break;
+          }
+        }
+
+        // Riflesso lucido in stile cartone animato
+        const gloss = silhouette ? '' : `<ellipse cx="52" cy="50" rx="8" ry="4" transform="rotate(-25 52 50)" fill="#ffffff" opacity="0.35"/>`;
+
+        return `
+          <svg viewBox="0 0 140 136" class="w-full h-full drop-shadow-md overflow-visible" aria-hidden="true">
+            <defs>
+              <linearGradient id="${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${sColor}"/>
+                <stop offset="55%" stop-color="${pColor}"/>
+                <stop offset="100%" stop-color="${pColor}"/>
+              </linearGradient>
+            </defs>
+            <!-- Ombra a terra -->
+            <ellipse cx="70" cy="126" rx="34" ry="7" fill="#000000" opacity="0.28"/>
+            ${backSvg}
+            ${limbsSvg}
+            ${bodyPath}
+            ${patternSvg}
+            ${gloss}
+            ${cheeksSvg}
+            ${eyesSvg}
+            ${mouthSvg}
+            ${headSvg}
+            ${wornSvg}
+          </svg>
+        `;
+      }
+
+      /* =======================================================================
+         7. SISTEMA CORIANDOLI SU CANVAS RESPONSIVE
+         ======================================================================= */
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const cCtx = confettiCanvas.getContext('2d');
+      let confettiParticles = [];
+      let confettiAnimId = null;
+
+      function resizeConfettiCanvas() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfettiCanvas);
+
+      function launchConfetti(count = 75) {
+        const colors = ['#facc15', '#4ade80', '#38bdf8', '#f472b6', '#c084fc', '#fb7185', '#ffffff'];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight * 0.42;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 3 + Math.random() * 9;
+          confettiParticles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 4,
+            size: 6 + Math.random() * 7,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 14,
+            life: 1
+          });
+        }
+        if (!confettiAnimId) animateConfetti();
+      }
+
+      function animateConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiParticles = confettiParticles.filter(p => p.life > 0.02);
+
+        for (const p of confettiParticles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22; // gravità
+          p.vx *= 0.985;
+          p.rot += p.vRot;
+          p.life -= 0.014;
+
+          cCtx.save();
+          cCtx.globalAlpha = Math.max(0, p.life);
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate((p.rot * Math.PI) / 180);
+          cCtx.fillStyle = p.color;
+          cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          cCtx.restore();
+        }
+
+        if (confettiParticles.length > 0) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiAnimId = null;
+          cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+      }
+
+      /* =======================================================================
+         8. NOTIFICHE TOAST (NO ALERT!)
+         ======================================================================= */
+      function showToast(message, emoji = '✨', accent = 'border-lime-300 bg-indigo-950/95') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto ${accent} border-2 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center gap-2.5 text-sm sm:text-base font-bold text-white animate-pop-in`;
+        toast.innerHTML = `<span class="text-xl shrink-0">${emoji}</span><span>${message}</span>`;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.transition = 'all 0.3s ease';
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-14px) scale(0.95)';
+          setTimeout(() => toast.remove(), 320);
+        }, 3200);
+      }
+
+      /* =======================================================================
+         9. AGGIORNAMENTO INTERFACCIA UTENTE (CAPSULE, INVENTARIO, MISSIONI)
+         ======================================================================= */
+      function renderAll() {
+        renderHeader();
+        renderMission();
+        renderPods();
+        renderInventory();
+      }
+
+      function renderHeader() {
+        document.getElementById('star-count').textContent = state.stars;
+        document.getElementById('album-badge').textContent = `${countSpecialsFound()}/${SPECIAL_RECIPES.length}`;
+        document.getElementById('scientist-rank').textContent = getScientistRank();
+      }
+
+      function renderMission() {
+        const active = MISSIONS.find(m => !state.completedMissions.includes(m.id));
+        const textEl = document.getElementById('mission-text');
+        const progEl = document.getElementById('mission-progress');
+
+        if (!active) {
+          textEl.textContent = '🏆 Sei il Genio Supremo della Fabbrica dei Mostri! Inventa nuovi Ibridi!';
+          progEl.textContent = 'MAX ⭐';
+          return;
+        }
+        const current = active.check(state);
+        textEl.textContent = active.text;
+        progEl.textContent = `${current}/${active.target}`;
+      }
+
+      /** Controlla se nuove missioni o mostri base sono stati sbloccati */
+      function checkUnlocksAndMissions() {
+        // Sblocca mostri base extra (Gelone a 3 fusioni, Robottino a 6 fusioni)
+        BASE_MONSTERS.forEach(m => {
+          if (m.unlockAtFusions && state.totalFusions >= m.unlockAtFusions && !state.discoveredIds.includes(m.id)) {
+            state.discoveredIds.push(m.id);
+            showToast(`HAI SBLOCCATO UN NUOVO MOSTRO BASE: ${m.name}!`, ELEMENTS[m.element].icon, 'border-cyan-300 bg-cyan-950/95');
+            launchConfetti(50);
+          }
+        });
+
+        // Controlla missioni completate
+        MISSIONS.forEach(mission => {
+          if (!state.completedMissions.includes(mission.id) && mission.check(state) >= mission.target) {
+            state.completedMissions.push(mission.id);
+            state.stars += mission.reward;
+            showToast(`Sfida completata! +${mission.reward} Stelle!`, '🏆', 'border-amber-300 bg-amber-950/95');
+          }
+        });
+      }
+
+      function renderPods() {
+        for (let i = 0; i < 2; i++) {
+          const podEl = document.getElementById(`pod-${i}`);
+          const contentEl = document.getElementById(`pod-${i}-content`);
+          const nameEl = document.getElementById(`pod-${i}-name`);
+          const monsterId = pods[i];
+
+          if (monsterId) {
+            const m = getMonsterById(monsterId);
+            podEl.classList.add('filled');
+            contentEl.innerHTML = `
+              <div class="w-full h-full p-1 animate-monster">
+                ${renderMonsterSVG(m.traits, `pod${i}`, false, state.wornAccessories[m.id])}
+              </div>
+              <span class="absolute top-1.5 right-1.5 bg-slate-900/75 text-white/90 text-[10px] font-bold px-1.5 py-0.5 rounded-full">✖</span>
+            `;
+            nameEl.textContent = `${ELEMENTS[m.element]?.icon || '✨'} ${m.name}`;
+          } else {
+            podEl.classList.remove('filled');
+            contentEl.innerHTML = `
+              <span class="text-3xl sm:text-4xl opacity-55">➕</span>
+              <span class="text-xs sm:text-sm text-cyan-100/80 font-semibold mt-1 px-1">Tocca un mostro</span>
+            `;
+            nameEl.textContent = 'Vuota';
+          }
+        }
+
+        // Aggiorna barra energia, scintilla centrale e bottone FONDI!
+        const filledCount = pods.filter(Boolean).length;
+        const energyBar = document.getElementById('energy-bar');
+        const fuseBtn = document.getElementById('btn-fuse');
+        const pipeConn = document.getElementById('pipe-connector');
+
+        energyBar.style.width = filledCount === 0 ? '0%' : (filledCount === 1 ? '50%' : '100%');
+
+        if (filledCount === 2 && !isFusing) {
+          fuseBtn.disabled = false;
+          fuseBtn.classList.add('ready');
+          pipeConn.classList.add('connector-charged');
+        } else {
+          fuseBtn.disabled = true;
+          fuseBtn.classList.remove('ready');
+          pipeConn.classList.remove('connector-charged');
+        }
+      }
+
+      function renderInventory() {
+        const grid = document.getElementById('monster-grid');
+        // Costruisce la lista dei mostri posseduti
+        const owned = [
+          ...state.discoveredIds.map(id => getMonsterById(id)).filter(Boolean),
+          ...state.hybrids.map(h => applyCustomName(h))
+        ];
+
+        document.getElementById('inventory-count').textContent = owned.length;
+
+        const filtered = owned.filter(m => {
+          if (currentFilter === 'all') return true;
+          return m.category === currentFilter;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full text-center py-8 text-indigo-200/80 font-semibold">
+              🧪 Ancora nessun mostro in questa categoria! Fai qualche fusione!
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(m => {
+          const elInfo = ELEMENTS[m.element] || ELEMENTS.cosmo;
+          const isInPod = pods.includes(m.id);
+          const badgeColor = m.category === 'hybrid'
+            ? 'bg-pink-500/80'
+            : (m.category === 'special' ? 'bg-amber-500/85 text-amber-950' : 'bg-cyan-500/75 text-slate-950');
+
+          return `
+            <div
+              class="monster-card rounded-2xl p-2 flex flex-col items-center relative ${isInPod ? 'in-pod' : ''}"
+              data-monster-id="${m.id}"
+              draggable="true"
+              role="button"
+              tabindex="0"
+              aria-label="Seleziona ${m.name}"
+            >
+              <!-- Icona elemento in alto a sinistra -->
+              <span class="absolute top-1.5 left-1.5 text-sm" title="${elInfo.label}">${elInfo.icon}</span>
+              <!-- Pulsante rapido per guardare, coccolare o vestire il mostro -->
+              <button
+                type="button"
+                class="inspect-monster-btn absolute top-1 right-1 bg-indigo-950/85 hover:bg-cyan-500/80 border border-white/25 rounded-full w-6 h-6 flex items-center justify-center text-xs transition z-10"
+                data-inspect-id="${m.id}"
+                title="Gioca o vesti ${m.name}"
+                aria-label="Gioca o vesti ${m.name}"
+              >👕</button>
+
+              <div class="w-16 h-16 sm:w-20 sm:h-20 my-1 pointer-events-none">
+                ${renderMonsterSVG(m.traits, `inv_${m.id}`, false, state.wornAccessories[m.id])}
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-white text-center truncate w-full px-1 flex items-center justify-center gap-1">
+                ${m.category !== 'base' ? `<span class="${badgeColor} text-[9px] font-extrabold px-1 rounded-full">${m.category === 'hybrid' ? '🧬' : '✨'}</span>` : ''}
+                <span class="truncate">${m.name}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Associa eventi click, ispezione rapida e drag su ogni carta
+        grid.querySelectorAll('.monster-card').forEach(card => {
+          const mId = card.dataset.monsterId;
+          card.addEventListener('click', () => handleSelectMonster(mId));
+          card.addEventListener('dragstart', (e) => {
+            e.dataTransfer.setData('text/plain', mId);
+          });
+        });
+
+        grid.querySelectorAll('.inspect-monster-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            SoundFX.playPop('F5');
+            openRevealModal(btn.dataset.inspectId, false, true);
+          });
+        });
+      }
+
+      /* =======================================================================
+         10. INTERAZIONI PRINCIPALI (SELEZIONE, DRAG & DROP, FUSIONE!)
+         ======================================================================= */
+      function handleSelectMonster(monsterId) {
+        if (isFusing) return;
+        // Mette il mostro nella prima capsula libera (se entrambe piene, sostituisce la 2a)
+        if (!pods[0]) {
+          pods[0] = monsterId;
+          SoundFX.playPop('C5');
+        } else if (!pods[1]) {
+          pods[1] = monsterId;
+          SoundFX.playPop('E5');
+        } else {
+          pods[1] = monsterId;
+          SoundFX.playPop('G5');
+        }
+        renderPods();
+        renderInventory();
+      }
+
+      function removePod(podIndex) {
+        if (isFusing || !pods[podIndex]) return;
+        pods[podIndex] = null;
+        SoundFX.playRemove();
+        renderPods();
+        renderInventory();
+      }
+
+      function clearPods() {
+        if (isFusing) return;
+        if (pods[0] || pods[1]) SoundFX.playRemove();
+        pods = [null, null];
+        renderPods();
+        renderInventory();
+      }
+
+      function pickRandomMonsters() {
+        if (isFusing) return;
+        const ownedIds = [
+          ...state.discoveredIds,
+          ...state.hybrids.map(h => h.id)
+        ];
+        if (ownedIds.length === 0) return;
+        const pick1 = ownedIds[Math.floor(Math.random() * ownedIds.length)];
+        const pick2 = ownedIds[Math.floor(Math.random() * ownedIds.length)];
+        pods = [pick1, pick2];
+        SoundFX.playPop('D5');
+        setTimeout(() => SoundFX.playPop('G5'), 100);
+        renderPods();
+        renderInventory();
+      }
+
+      /** Avvia la sequenza animata della Macchina della Fusione! */
+      function startFusion() {
+        if (isFusing || !pods[0] || !pods[1]) return;
+        isFusing = true;
+
+        const pod0 = document.getElementById('pod-0');
+        const pod1 = document.getElementById('pod-1');
+        const pipe = document.getElementById('pipe-connector');
+        const flash = document.getElementById('fusion-flash');
+        const fuseBtn = document.getElementById('btn-fuse');
+
+        fuseBtn.disabled = true;
+        fuseBtn.classList.remove('ready');
+        pod0.classList.add('fusing-shake');
+        pod1.classList.add('fusing-shake');
+        pipe.classList.add('fusing-shake');
+
+        SoundFX.playFusionCharge();
+
+        // Dopo 1.35 secondi: LAMPO BIANCO + RIVELAZIONE!
+        setTimeout(() => {
+          flash.classList.remove('hidden');
+          flash.style.opacity = '1';
+
+          const result = computeFusion(pods[0], pods[1]);
+          let isBrandNew = false;
+
+          state.totalFusions += 1;
+
+          if (result.category === 'special') {
+            if (!state.discoveredIds.includes(result.id)) {
+              state.discoveredIds.push(result.id);
+              isBrandNew = true;
+              state.stars += 15;
+            } else {
+              state.stars += 3;
+            }
+          } else if (result.category === 'hybrid') {
+            if (!state.hybrids.some(h => h.id === result.id)) {
+              state.hybrids.unshift(result); // I più recenti in alto!
+              isBrandNew = true;
+              state.stars += 10;
+            } else {
+              state.stars += 2;
+            }
+          }
+
+          checkUnlocksAndMissions();
+          saveState();
+
+          // Rimuove animazioni di scossa e sfuma il lampo
+          setTimeout(() => {
+            pod0.classList.remove('fusing-shake');
+            pod1.classList.remove('fusing-shake');
+            pipe.classList.remove('fusing-shake');
+            flash.style.opacity = '0';
+            setTimeout(() => flash.classList.add('hidden'), 300);
+
+            pods = [null, null];
+            isFusing = false;
+            renderAll();
+
+            // Mostra la modale del nuovo mostro!
+            openRevealModal(result.id, isBrandNew);
+          }, 220);
+        }, 1350);
+      }
+
+      /* =======================================================================
+         11. MODALE RIVELAZIONE, COCCOLE, CAMERINO E RINOMINA MOSTRO
+         ======================================================================= */
+      function openRevealModal(monsterId, isBrandNew = false, isInspectOnly = false) {
+        const m = getMonsterById(monsterId);
+        if (!m) return;
+        currentRevealId = monsterId;
+
+        const modal = document.getElementById('reveal-modal');
+        const stage = document.getElementById('reveal-monster-stage');
+        const newBadge = document.getElementById('reveal-new-badge');
+        const rarityBadge = document.getElementById('reveal-rarity-badge');
+        const nameEl = document.getElementById('reveal-name');
+        const elemEl = document.getElementById('reveal-element');
+        const statsEl = document.getElementById('reveal-stats');
+        const descEl = document.getElementById('reveal-desc');
+        const renameBox = document.getElementById('rename-box');
+        const speechEl = document.getElementById('reveal-speech');
+
+        renameBox.classList.add('hidden');
+        speechEl.classList.add('hidden');
+
+        const worn = state.wornAccessories[m.id] || null;
+        stage.innerHTML = `<div id="reveal-svg-wrap" class="w-full h-full animate-monster">${renderMonsterSVG(m.traits, 'rev_' + m.id, false, worn)}</div>`;
+
+        if (isInspectOnly) {
+          newBadge.textContent = '👾 SCHEDA MOSTRO';
+          newBadge.className = 'bg-cyan-600 text-white font-bold text-xs sm:text-sm px-3 py-1 rounded-full uppercase tracking-wide';
+        } else if (isBrandNew) {
+          newBadge.textContent = m.category === 'special' ? '🎉 MOSTRO SPECIALE!' : '🧬 NUOVO IBRIDO!';
+          newBadge.className = 'bg-gradient-to-r from-amber-400 to-pink-500 text-white font-extrabold text-xs sm:text-sm px-3 py-1 rounded-full shadow-md uppercase tracking-wide';
+          launchConfetti(90);
+          SoundFX.playFanfare(true);
+        } else {
+          newBadge.textContent = '✨ GIÀ SCOPERTO!';
+          newBadge.className = 'bg-indigo-700 text-indigo-100 font-bold text-xs sm:text-sm px-3 py-1 rounded-full uppercase tracking-wide';
+          launchConfetti(30);
+          SoundFX.playFanfare(false);
+        }
+
+        rarityBadge.textContent = `⭐ ${m.rarity}`;
+        nameEl.textContent = m.name;
+        const elInfo = ELEMENTS[m.element] || ELEMENTS.cosmo;
+        elemEl.textContent = `${elInfo.icon} Tipo ${elInfo.label}`;
+
+        // Mostra le mini-statistiche per l'Arena
+        const st = getMonsterStats(m);
+        statsEl.innerHTML = `
+          <span class="bg-slate-900/75 border border-amber-400/50 text-amber-300 px-2.5 py-0.5 rounded-full">⚡ ${st.speed}</span>
+          <span class="bg-slate-900/75 border border-rose-400/50 text-rose-300 px-2.5 py-0.5 rounded-full">💪 ${st.power}</span>
+          <span class="bg-slate-900/75 border border-purple-400/50 text-purple-300 px-2.5 py-0.5 rounded-full">✨ ${st.magic}</span>
+        `;
+
+        descEl.textContent = m.desc;
+        renderRevealWardrobe(m.id);
+
+        modal.classList.remove('hidden');
+      }
+
+      /** Disegna i bottoni degli accessori indossabili dentro la modale del mostro */
+      function renderRevealWardrobe(monsterId) {
+        const wrap = document.getElementById('reveal-accessories');
+        const currentWorn = state.wornAccessories[monsterId] || null;
+
+        if (state.unlockedAccessories.length === 0) {
+          wrap.innerHTML = `
+            <span class="text-xs text-indigo-200/85">
+              Sblocca cappelli e occhiali nel <b>🎁 Negozio Premi</b> con le tue ⭐ Stelle!
+            </span>
+          `;
+          return;
+        }
+
+        const buttons = [
+          `<button type="button" data-acc="" class="acc-pick-btn px-2.5 py-1 rounded-xl text-xs font-bold border-2 transition ${!currentWorn ? 'bg-lime-400 text-slate-950 border-white' : 'bg-slate-900/80 text-indigo-200 border-indigo-500/40'}">Nessuno</button>`,
+          ...ACCESSORIES.filter(a => state.unlockedAccessories.includes(a.id)).map(a => {
+            const active = currentWorn === a.id;
+            return `
+              <button type="button" data-acc="${a.id}" class="acc-pick-btn px-2.5 py-1 rounded-xl text-sm font-bold border-2 transition ${active ? 'bg-amber-400 text-amber-950 border-white scale-105' : 'bg-slate-900/80 text-white border-indigo-500/40 hover:border-cyan-300'}" title="${a.name}">
+                ${a.icon}
+              </button>
+            `;
+          })
+        ];
+        wrap.innerHTML = buttons.join('');
+
+        wrap.querySelectorAll('.acc-pick-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const accId = btn.dataset.acc || null;
+            if (accId) {
+              state.wornAccessories[monsterId] = accId;
+            } else {
+              delete state.wornAccessories[monsterId];
+            }
+            saveState();
+            SoundFX.playPop('A5');
+            const m = getMonsterById(monsterId);
+            document.getElementById('reveal-monster-stage').innerHTML =
+              `<div id="reveal-svg-wrap" class="w-full h-full animate-boing">${renderMonsterSVG(m.traits, 'rev_' + m.id, false, accId)}</div>`;
+            renderRevealWardrobe(monsterId);
+            renderPods();
+            renderInventory();
+          });
+        });
+      }
+
+      /** Fa saltare, parlare e fare il verso al mostro quando il bambino lo tocca */
+      let speechTimeout = null;
+      function petRevealedMonster() {
+        const stage = document.getElementById('reveal-monster-stage');
+        const wrap = document.getElementById('reveal-svg-wrap');
+        const speechEl = document.getElementById('reveal-speech');
+        if (!wrap) return;
+
+        const m = getMonsterById(currentRevealId);
+        wrap.classList.remove('animate-boing');
+        void wrap.offsetWidth; // riavvia animazione
+        wrap.classList.add('animate-boing');
+
+        if (m) {
+          SoundFX.playMonsterVoice(m.element);
+          const pool = MONSTER_QUOTES[m.element] || MONSTER_QUOTES.magia;
+          speechEl.textContent = pool[Math.floor(Math.random() * pool.length)];
+          speechEl.classList.remove('hidden');
+          clearTimeout(speechTimeout);
+          speechTimeout = setTimeout(() => speechEl.classList.add('hidden'), 2600);
+        } else {
+          SoundFX.playGiggle();
+        }
+
+        // Crea 3 cuoricini/stelline svolazzanti
+        const emojis = ['❤️', '⭐', '✨', '🎵', '😄'];
+        for (let i = 0; i < 3; i++) {
+          const p = document.createElement('span');
+          p.className = 'pet-particle';
+          p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+          p.style.left = `${25 + Math.random() * 50}%`;
+          p.style.top = `${20 + Math.random() * 40}%`;
+          stage.appendChild(p);
+          setTimeout(() => p.remove(), 900);
+        }
+      }
+
+      /* =======================================================================
+         12. MOSTROPEDIA (ALBUM CON SILHOUETTE SEGRETE E IBRIDI)
+         ======================================================================= */
+      function openAlbum() {
+        document.getElementById('album-modal').classList.remove('hidden');
+        renderAlbum();
+      }
+
+      function renderAlbum() {
+        const content = document.getElementById('album-content');
+        document.getElementById('special-found-count').textContent = countSpecialsFound();
+        document.getElementById('hybrid-found-count').textContent = state.hybrids.length;
+
+        const tabSpec = document.getElementById('tab-specials');
+        const tabHyb = document.getElementById('tab-hybrids');
+
+        if (albumTab === 'specials') {
+          tabSpec.className = 'bg-amber-400 text-amber-950 font-bold px-4 py-1.5 rounded-xl text-sm';
+          tabHyb.className = 'bg-indigo-800 text-indigo-200 font-bold px-4 py-1.5 rounded-xl text-sm';
+
+          content.innerHTML = SPECIAL_RECIPES.map(r => {
+            const unlocked = state.discoveredIds.includes(r.id);
+            const m = applyCustomName({ ...r, category: 'special' });
+            const p1 = getMonsterById(r.parents[0]);
+            const p2 = getMonsterById(r.parents[1]);
+            const hint = `${ELEMENTS[p1.element].icon} + ${ELEMENTS[p2.element].icon}`;
+
+            if (unlocked) {
+              return `
+                <div class="bg-indigo-900/70 border-2 border-amber-400/60 rounded-2xl p-3 flex flex-col items-center text-center cursor-pointer hover:scale-[1.03] transition album-card" data-view-id="${m.id}">
+                  <div class="w-20 h-20 mb-1">${renderMonsterSVG(m.traits, 'alb_' + m.id, false, state.wornAccessories[m.id])}</div>
+                  <div class="font-bold text-amber-300 text-sm">${m.name}</div>
+                  <div class="text-[11px] text-cyan-200 mt-0.5">${p1.name} + ${p2.name}</div>
+                </div>
+              `;
+            } else {
+              return `
+                <div class="bg-slate-900/80 border-2 border-indigo-700/60 rounded-2xl p-3 flex flex-col items-center text-center opacity-85">
+                  <div class="w-20 h-20 mb-1">${renderMonsterSVG(r.traits, 'sil_' + r.id, true)}</div>
+                  <div class="font-bold text-indigo-300 text-sm">???</div>
+                  <div class="text-[11px] text-purple-300 bg-indigo-950/90 px-2 py-0.5 rounded-full mt-1">Indizio: ${hint}</div>
+                </div>
+              `;
+            }
+          }).join('');
+        } else {
+          tabHyb.className = 'bg-pink-400 text-pink-950 font-bold px-4 py-1.5 rounded-xl text-sm';
+          tabSpec.className = 'bg-indigo-800 text-indigo-200 font-bold px-4 py-1.5 rounded-xl text-sm';
+
+          if (state.hybrids.length === 0) {
+            content.innerHTML = `
+              <div class="col-span-full text-center py-12 text-indigo-200">
+                <div class="text-5xl mb-3">🧬</div>
+                <p class="font-bold text-lg">Non hai ancora inventato nessun Ibrido!</p>
+                <p class="text-sm text-indigo-300 mt-1">Prova a fondere tra loro due Mostri Speciali per creare creature pazze e uniche!</p>
+              </div>
+            `;
+            return;
+          }
+
+          content.innerHTML = state.hybrids.map(h => {
+            const m = applyCustomName(h);
+            return `
+              <div class="bg-purple-900/60 border-2 border-pink-400/60 rounded-2xl p-3 flex flex-col items-center text-center cursor-pointer hover:scale-[1.03] transition album-card" data-view-id="${m.id}">
+                <div class="w-20 h-20 mb-1">${renderMonsterSVG(m.traits, 'hyb_' + m.id, false, state.wornAccessories[m.id])}</div>
+                <div class="font-bold text-pink-300 text-sm">${m.name}</div>
+                <div class="text-[10px] text-amber-200 font-bold mt-0.5">${m.rarity}</div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Permette di cliccare un mostro nell'album per vederlo grande e coccolarlo!
+        content.querySelectorAll('.album-card').forEach(card => {
+          card.addEventListener('click', () => {
+            document.getElementById('album-modal').classList.add('hidden');
+            openRevealModal(card.dataset.viewId, false, true);
+          });
+        });
+      }
+
+      /* =======================================================================
+         12B. NEGOZIO PREMI & SCHIUSA UOVO MISTERIOSO (3 TAP!)
+         ======================================================================= */
+      function openShop() {
+        document.getElementById('shop-modal').classList.remove('hidden');
+        renderShop();
+      }
+
+      function renderShop() {
+        document.getElementById('shop-star-count').textContent = state.stars;
+        const buyEggBtn = document.getElementById('btn-buy-egg');
+        buyEggBtn.disabled = state.stars < 25;
+
+        const grid = document.getElementById('shop-accessories-grid');
+        grid.innerHTML = ACCESSORIES.map(acc => {
+          const owned = state.unlockedAccessories.includes(acc.id);
+          const canBuy = state.stars >= acc.cost;
+          return `
+            <div class="bg-indigo-900/70 border-2 ${owned ? 'border-lime-400' : 'border-purple-400/50'} rounded-2xl p-3 flex flex-col items-center text-center gap-1.5">
+              <div class="text-4xl">${acc.icon}</div>
+              <div class="font-bold text-sm text-white">${acc.name}</div>
+              ${owned
+                ? `<span class="bg-lime-400/20 border border-lime-400 text-lime-300 font-bold text-xs px-3 py-1 rounded-xl">✅ Sbloccato!</span>`
+                : `<button type="button" data-buy-acc="${acc.id}" ${!canBuy ? 'disabled' : ''} class="buy-acc-btn game-btn btn-amber rounded-xl px-3.5 py-1.5 font-extrabold text-xs w-full">${acc.cost} ⭐</button>`
+              }
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.buy-acc-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const acc = ACCESSORIES.find(a => a.id === btn.dataset.buyAcc);
+            if (!acc || state.stars < acc.cost || state.unlockedAccessories.includes(acc.id)) return;
+            state.stars -= acc.cost;
+            state.unlockedAccessories.push(acc.id);
+            checkUnlocksAndMissions();
+            saveState();
+            SoundFX.playFanfare(true);
+            launchConfetti(45);
+            showToast(`Hai sbloccato: ${acc.icon} ${acc.name}! Mettilo ai tuoi mostri!`, '🎩');
+            renderAll();
+            renderShop();
+          });
+        });
+      }
+
+      function renderEggSVG(cracks = 0) {
+        const crack1 = cracks >= 1 ? `<path d="M52 54 L66 66 L58 78" fill="none" stroke="#1e1b4b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+        const crack2 = cracks >= 2 ? `<path d="M90 60 L75 74 L84 86 L68 94" fill="none" stroke="#1e1b4b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+        return `
+          <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-2xl">
+            <defs>
+              <linearGradient id="eggGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="50%" stop-color="#f472b6"/>
+                <stop offset="100%" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="70" cy="126" rx="34" ry="8" fill="#000000" opacity="0.35"/>
+            <path d="M70 16 C98 16, 114 58, 110 92 C106 116, 90 124, 70 124 C50 124, 34 116, 30 92 C26 58, 42 16, 70 16 Z" fill="url(#eggGrad)" stroke="#ffffff" stroke-width="4.5"/>
+            <circle cx="52" cy="58" r="9" fill="#38bdf8" opacity="0.8"/>
+            <circle cx="88" cy="78" r="11" fill="#bef264" opacity="0.8"/>
+            <circle cx="62" cy="100" r="8" fill="#fef08a" opacity="0.85"/>
+            <ellipse cx="52" cy="40" rx="7" ry="14" transform="rotate(20 52 40)" fill="#ffffff" opacity="0.35"/>
+            ${crack1}
+            ${crack2}
+          </svg>
+        `;
+      }
+
+      function startMysteryEgg() {
+        if (state.stars < 25) return;
+        state.stars -= 25;
+        saveState();
+        renderAll();
+        document.getElementById('shop-modal').classList.add('hidden');
+
+        eggTaps = 0;
+        eggHatching = false;
+        document.getElementById('egg-stage').innerHTML = renderEggSVG(0);
+        document.getElementById('egg-progress-bar').style.width = '0%';
+        document.getElementById('egg-tap-count').textContent = 'Tocca! (0 / 3)';
+        document.getElementById('egg-prompt').textContent = 'Tocca l’uovo 3 volte per schiuderlo!';
+        document.getElementById('egg-modal').classList.remove('hidden');
+        SoundFX.playPop('C5');
+      }
+
+      function handleEggTap() {
+        if (eggHatching) return;
+        eggTaps += 1;
+        const stage = document.getElementById('egg-stage');
+        SoundFX.playEggCrack(eggTaps);
+
+        stage.innerHTML = renderEggSVG(eggTaps);
+        stage.classList.remove('animate-egg-wobble');
+        void stage.offsetWidth;
+        stage.classList.add('animate-egg-wobble');
+
+        document.getElementById('egg-progress-bar').style.width = `${Math.min(100, (eggTaps / 3) * 100)}%`;
+        document.getElementById('egg-tap-count').textContent = eggTaps < 3 ? `CRACK! (${eggTaps} / 3)` : 'BOOOOM! 🎉';
+
+        if (eggTaps >= 3) {
+          eggHatching = true;
+          setTimeout(() => {
+            document.getElementById('egg-modal').classList.add('hidden');
+            // Sceglie uno Speciale non ancora scoperto, oppure crea un nuovo Ibrido!
+            const undiscovered = SPECIAL_RECIPES.filter(r => !state.discoveredIds.includes(r.id));
+            let hatchedMonster = null;
+            let isNew = true;
+
+            if (undiscovered.length > 0) {
+              const pick = undiscovered[Math.floor(Math.random() * undiscovered.length)];
+              state.discoveredIds.push(pick.id);
+              hatchedMonster = pick;
+            } else {
+              // Tutti gli speciali già scoperti: genera un ibrido casuale divertente!
+              const pool = state.discoveredIds;
+              const a = pool[Math.floor(Math.random() * pool.length)];
+              const b = pool[Math.floor(Math.random() * pool.length)];
+              hatchedMonster = computeFusion(a, b);
+              if (hatchedMonster.category === 'hybrid' && !state.hybrids.some(h => h.id === hatchedMonster.id)) {
+                state.hybrids.unshift(hatchedMonster);
+              } else {
+                isNew = false;
+              }
+            }
+
+            state.eggsHatched = (state.eggsHatched || 0) + 1;
+            checkUnlocksAndMissions();
+            saveState();
+            renderAll();
+            openRevealModal(hatchedMonster.id, isNew, false);
+          }, 420);
+        }
+      }
+
+      /* =======================================================================
+         12C. ARENA AMICHEVOLE DEI MOSTRI (MINI-GIOCO GARA DI ENERGIA!)
+         ======================================================================= */
+      function stopArenaLoops() {
+        if (arenaState.timerId) clearInterval(arenaState.timerId);
+        if (arenaState.enemyLoopId) clearInterval(arenaState.enemyLoopId);
+        arenaState.timerId = null;
+        arenaState.enemyLoopId = null;
+        arenaState.active = false;
+      }
+
+      function openArena() {
+        stopArenaLoops();
+        document.getElementById('arena-modal').classList.remove('hidden');
+        showArenaSelectView();
+      }
+
+      function showArenaSelectView() {
+        stopArenaLoops();
+        document.getElementById('arena-select-view').classList.remove('hidden');
+        document.getElementById('arena-battle-view').classList.add('hidden');
+
+        const list = document.getElementById('arena-monster-list');
+        const owned = [
+          ...state.discoveredIds.map(id => getMonsterById(id)).filter(Boolean),
+          ...state.hybrids.map(h => applyCustomName(h))
+        ];
+
+        list.innerHTML = owned.map(m => {
+          const st = getMonsterStats(m);
+          return `
+            <button type="button" data-arena-pick="${m.id}" class="arena-pick-btn monster-card rounded-2xl p-2 flex flex-col items-center text-center">
+              <div class="w-16 h-16 my-0.5 pointer-events-none">
+                ${renderMonsterSVG(m.traits, 'ar_' + m.id, false, state.wornAccessories[m.id])}
+              </div>
+              <div class="text-xs font-bold text-white truncate w-full">${m.name}</div>
+              <div class="text-[10px] text-amber-300 font-bold mt-0.5">⚡${st.speed} 💪${st.power}</div>
+            </button>
+          `;
+        }).join('');
+
+        list.querySelectorAll('.arena-pick-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const chosen = getMonsterById(btn.dataset.arenaPick);
+            if (chosen) startArenaMatch(chosen);
+          });
+        });
+      }
+
+      function startArenaMatch(playerMonster) {
+        stopArenaLoops();
+        // Sceglie uno sfidante simpatico tra le ricette speciali
+        const enemyPool = SPECIAL_RECIPES.filter(r => r.id !== playerMonster.id);
+        const enemy = enemyPool[Math.floor(Math.random() * enemyPool.length)];
+
+        arenaState.playerMonster = playerMonster;
+        arenaState.enemyMonster = enemy;
+        arenaState.timeLeft = 10;
+        arenaState.tug = 50;
+        arenaState.superCharge = 0;
+        arenaState.active = true;
+
+        document.getElementById('arena-select-view').classList.add('hidden');
+        document.getElementById('arena-battle-view').classList.remove('hidden');
+        document.getElementById('arena-controls').classList.remove('hidden');
+        document.getElementById('arena-result-box').classList.add('hidden');
+
+        document.getElementById('arena-player-svg').innerHTML =
+          `<div id="arena-p-anim" class="w-full h-full animate-monster">${renderMonsterSVG(playerMonster.traits, 'ap', false, state.wornAccessories[playerMonster.id])}</div>`;
+        document.getElementById('arena-player-name').textContent = playerMonster.name;
+
+        document.getElementById('arena-enemy-svg').innerHTML =
+          `<div id="arena-e-anim" class="w-full h-full animate-monster">${renderMonsterSVG(enemy.traits, 'ae', false)}</div>`;
+        document.getElementById('arena-enemy-name').textContent = 'Prof. ' + enemy.name;
+
+        updateArenaUI();
+        SoundFX.playPop('G5');
+
+        // Timer di 10 secondi
+        arenaState.timerId = setInterval(() => {
+          if (!arenaState.active) return;
+          arenaState.timeLeft -= 1;
+          updateArenaUI();
+          if (arenaState.timeLeft <= 0) {
+            finishArenaMatch(arenaState.tug >= 50);
+          }
+        }, 1000);
+
+        // L'avversario spinge in modo equilibrato e divertente per un bimbo di 7 anni!
+        arenaState.enemyLoopId = setInterval(() => {
+          if (!arenaState.active) return;
+          const push = 1.6 + Math.random() * 1.9;
+          arenaState.tug = Math.max(0, arenaState.tug - push);
+          updateArenaUI();
+          if (arenaState.tug <= 0) {
+            finishArenaMatch(false);
+          }
+        }, 240);
+      }
+
+      function updateArenaUI() {
+        document.getElementById('arena-timer').textContent = `${arenaState.timeLeft}s`;
+        document.getElementById('arena-tug-bar').style.width = `${Math.max(0, Math.min(100, arenaState.tug))}%`;
+        const superBtn = document.getElementById('btn-arena-super');
+        const pct = Math.min(100, Math.round(arenaState.superCharge));
+        document.getElementById('arena-super-pct').textContent = `${pct}%`;
+        superBtn.disabled = pct < 100 || !arenaState.active;
+
+        const status = document.getElementById('arena-status-text');
+        if (arenaState.tug >= 72) status.textContent = '🔥 SEI IN VANTAGGIO!';
+        else if (arenaState.tug <= 32) status.textContent = '⚡ DAI, SPINGI FORTE!';
+        else status.textContent = '⚡ TOCCA VELOCE!';
+      }
+
+      function handleArenaTap(isSuper = false) {
+        if (!arenaState.active) return;
+        const stats = getMonsterStats(arenaState.playerMonster);
+        const statBonus = (stats.speed + stats.power) / 140; // Piccolo bonus per mostri rari
+
+        if (isSuper) {
+          if (arenaState.superCharge < 100) return;
+          arenaState.superCharge = 0;
+          arenaState.tug = Math.min(100, arenaState.tug + 22);
+          SoundFX.playArenaHit(true);
+        } else {
+          arenaState.tug = Math.min(100, arenaState.tug + (3.6 + statBonus));
+          arenaState.superCharge = Math.min(100, arenaState.superCharge + 14);
+          SoundFX.playArenaHit(false);
+        }
+
+        // Animazione rimbalzo del tuo campione
+        const pAnim = document.getElementById('arena-p-anim');
+        if (pAnim) {
+          pAnim.classList.remove('animate-boing');
+          void pAnim.offsetWidth;
+          pAnim.classList.add('animate-boing');
+        }
+
+        updateArenaUI();
+        if (arenaState.tug >= 100) {
+          finishArenaMatch(true);
+        }
+      }
+
+      function finishArenaMatch(won) {
+        stopArenaLoops();
+        document.getElementById('arena-controls').classList.add('hidden');
+        const box = document.getElementById('arena-result-box');
+        const title = document.getElementById('arena-result-title');
+        const desc = document.getElementById('arena-result-desc');
+
+        if (won) {
+          state.stars += 15;
+          state.arenaWins = (state.arenaWins || 0) + 1;
+          title.textContent = '🏆 VITTORIA STELLARE!';
+          title.className = 'text-2xl font-extrabold text-lime-300 mb-1';
+          desc.textContent = `${arenaState.playerMonster.name} ha vinto la gara! Guadagni +15 ⭐ Stelle!`;
+          launchConfetti(80);
+          SoundFX.playFanfare(true);
+        } else {
+          state.stars += 5;
+          title.textContent = '👏 BRAVISSIMO LO STESSO!';
+          title.className = 'text-2xl font-extrabold text-amber-300 mb-1';
+          desc.textContent = `Bella sfida! Ricevi comunque +5 ⭐ Stelle per l’impegno!`;
+          SoundFX.playFanfare(false);
+        }
+
+        checkUnlocksAndMissions();
+        saveState();
+        renderAll();
+        box.classList.remove('hidden');
+      }
+
+      /* =======================================================================
+         13. COLLEGAMENTO EVENTI E AVVIO DEL LABORATORIO
+         ======================================================================= */
+      function bindEvents() {
+        // Capsule: click per svuotare + Drag & Drop
+        for (let i = 0; i < 2; i++) {
+          const podEl = document.getElementById(`pod-${i}`);
+          podEl.addEventListener('click', () => removePod(i));
+          podEl.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            podEl.classList.add('drag-over');
+          });
+          podEl.addEventListener('dragleave', () => podEl.classList.remove('drag-over'));
+          podEl.addEventListener('drop', (e) => {
+            e.preventDefault();
+            podEl.classList.remove('drag-over');
+            const mId = e.dataTransfer.getData('text/plain');
+            if (mId && !isFusing) {
+              pods[i] = mId;
+              SoundFX.playPop(i === 0 ? 'C5' : 'E5');
+              renderPods();
+              renderInventory();
+            }
+          });
+        }
+
+        // Bottoni Macchina della Fusione
+        document.getElementById('btn-fuse').addEventListener('click', startFusion);
+        document.getElementById('btn-clear').addEventListener('click', clearPods);
+        document.getElementById('btn-random').addEventListener('click', pickRandomMonsters);
+
+        // Filtri Inventario
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentFilter = btn.dataset.filter;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+              b.className = 'filter-btn bg-indigo-900/80 text-indigo-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl transition';
+            });
+            btn.className = 'filter-btn bg-cyan-500 text-slate-950 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl transition';
+            SoundFX.playPop('A4');
+            renderInventory();
+          });
+        });
+
+        // Modale Rivelazione
+        document.getElementById('btn-close-reveal').addEventListener('click', () => {
+          document.getElementById('reveal-modal').classList.add('hidden');
+          SoundFX.playPop('F5');
+        });
+        document.getElementById('reveal-monster-stage').addEventListener('click', petRevealedMonster);
+
+        // Rinomina Mostro
+        document.getElementById('btn-edit-name').addEventListener('click', () => {
+          const box = document.getElementById('rename-box');
+          const input = document.getElementById('rename-input');
+          const m = getMonsterById(currentRevealId);
+          input.value = m ? m.name : '';
+          box.classList.toggle('hidden');
+          if (!box.classList.contains('hidden')) input.focus();
+        });
+        document.getElementById('btn-save-name').addEventListener('click', () => {
+          const val = document.getElementById('rename-input').value.trim();
+          if (val && currentRevealId) {
+            state.customNames[currentRevealId] = val;
+            saveState();
+            document.getElementById('reveal-name').textContent = val;
+            document.getElementById('rename-box').classList.add('hidden');
+            renderPods();
+            renderInventory();
+            showToast(`Ora si chiama ${val}!`, '✏️');
+          }
+        });
+        document.getElementById('rename-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') document.getElementById('btn-save-name').click();
+        });
+
+        // Negozio Premi & Uovo Misterioso
+        document.getElementById('btn-open-shop').addEventListener('click', () => {
+          SoundFX.playPop('G5');
+          openShop();
+        });
+        document.getElementById('btn-close-shop').addEventListener('click', () => {
+          document.getElementById('shop-modal').classList.add('hidden');
+          SoundFX.playRemove();
+        });
+        document.getElementById('btn-buy-egg').addEventListener('click', startMysteryEgg);
+        document.getElementById('egg-stage').addEventListener('click', handleEggTap);
+
+        // Arena Amichevole dei Mostri
+        document.getElementById('btn-open-arena').addEventListener('click', () => {
+          SoundFX.playPop('E5');
+          openArena();
+        });
+        document.getElementById('btn-close-arena').addEventListener('click', () => {
+          stopArenaLoops();
+          document.getElementById('arena-modal').classList.add('hidden');
+          SoundFX.playRemove();
+        });
+        document.getElementById('btn-arena-tap').addEventListener('click', () => handleArenaTap(false));
+        document.getElementById('btn-arena-super').addEventListener('click', () => handleArenaTap(true));
+        document.getElementById('btn-arena-again').addEventListener('click', () => {
+          if (arenaState.playerMonster) startArenaMatch(arenaState.playerMonster);
+        });
+        document.getElementById('btn-arena-back').addEventListener('click', showArenaSelectView);
+
+        // Album Mostropedia
+        document.getElementById('btn-open-album').addEventListener('click', () => {
+          SoundFX.playPop('E5');
+          openAlbum();
+        });
+        document.getElementById('btn-close-album').addEventListener('click', () => {
+          document.getElementById('album-modal').classList.add('hidden');
+          SoundFX.playRemove();
+        });
+        document.getElementById('tab-specials').addEventListener('click', () => {
+          albumTab = 'specials';
+          SoundFX.playPop('C5');
+          renderAlbum();
+        });
+        document.getElementById('tab-hybrids').addEventListener('click', () => {
+          albumTab = 'hybrids';
+          SoundFX.playPop('E5');
+          renderAlbum();
+        });
+
+        // Toggle Suono
+        const soundBtn = document.getElementById('btn-toggle-sound');
+        soundBtn.addEventListener('click', () => {
+          SoundFX.enabled = !SoundFX.enabled;
+          soundBtn.textContent = SoundFX.enabled ? '🔊' : '🔇';
+          if (SoundFX.enabled) SoundFX.playPop('G5');
+        });
+
+        // Reset sicuro tramite modale dedicata
+        document.getElementById('btn-ask-reset').addEventListener('click', () => {
+          document.getElementById('reset-modal').classList.remove('hidden');
+        });
+        document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+          document.getElementById('reset-modal').classList.add('hidden');
+        });
+        document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+          state = getDefaultState();
+          pods = [null, null];
+          saveState();
+          document.getElementById('reset-modal').classList.add('hidden');
+          document.getElementById('album-modal').classList.add('hidden');
+          renderAll();
+          showToast('Laboratorio azzerato! Buon nuovo inizio!', '🧪');
+        });
+      }
+
+      // Avvio pulito al caricamento completo della finestra
+      window.addEventListener('load', () => {
+        resizeConfettiCanvas();
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
