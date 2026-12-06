@@ -1,4 +1,4 @@
-name: Wire PWA and Arcade Expansion
+name: Generate PNG PWA Icons
 
 on:
   push:
@@ -11,52 +11,56 @@ permissions:
   contents: write
 
 jobs:
-  patch-index:
+  build-icons:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Patch index.html safely
+      - name: Render SVG to 192px and 512px PNG icons
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin
+          rsvg-convert -w 192 -h 192 icons/icon.svg -o icons/icon-192.png
+          rsvg-convert -w 512 -h 512 icons/icon.svg -o icons/icon-512.png
+
+      - name: Update manifest, sw.js and apple-touch-icon
         run: |
           python3 - <<'PY'
+          import json
           from pathlib import Path
 
-          p = Path("index.html")
-          html = p.read_text(encoding="utf-8")
+          m_path = Path("manifest.webmanifest")
+          manifest = json.loads(m_path.read_text(encoding="utf-8"))
+          manifest["icons"] = [
+              {"src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+              {"src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+              {"src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+          ]
+          m_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-          head_tags = "\n".join([
-              '  <meta name="viewport" content="width=device-width, initial-scale=1.0" />',
-              '  <meta name="theme-color" content="#3b1d7a" />',
-              '  <meta name="apple-mobile-web-app-capable" content="yes" />',
-              '  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />',
-              '  <link rel="manifest" href="./manifest.webmanifest" />',
-              '  <link rel="apple-touch-icon" href="./icons/icon.svg" />',
-          ])
+          sw_path = Path("sw.js")
+          sw = sw_path.read_text(encoding="utf-8")
+          sw = sw.replace("fabbrica-mostri-v2", "fabbrica-mostri-v3")
+          if "icon-192.png" not in sw:
+              sw = sw.replace(
+                  "'./icons/icon.svg'",
+                  "'./icons/icon.svg',\n  './icons/icon-192.png',\n  './icons/icon-512.png'"
+              )
+          sw_path.write_text(sw, encoding="utf-8")
 
-          changed = False
-          if "manifest.webmanifest" not in html:
-              old_vp = '  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />'
-              if old_vp in html:
-                  html = html.replace(old_vp, head_tags, 1)
-              else:
-                  html = html.replace("</head>", head_tags + "\n</head>", 1)
-              changed = True
-
-          scripts = '  <script src="./pwa-install.js" defer></script>\n  <script src="./arcade-expansion.js" defer></script>\n</body>'
-          if "arcade-expansion.js" not in html:
-              html = html.replace("</body>", scripts, 1)
-              changed = True
-
-          if changed:
-              p.write_text(html, encoding="utf-8")
-              print("index.html patched successfully")
-          else:
-              print("index.html already patched")
+          idx_path = Path("index.html")
+          idx = idx_path.read_text(encoding="utf-8")
+          idx = idx.replace(
+              '<link rel="apple-touch-icon" href="./icons/icon.svg" />',
+              '<link rel="apple-touch-icon" href="./icons/icon-192.png" />'
+          )
+          idx_path.write_text(idx, encoding="utf-8")
           PY
 
-      - name: Commit patched index.html
+      - name: Commit PNG icons and updated references
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git diff --quiet index.html || (git add index.html && git commit -m "Wire PWA manifest and arcade expansion into index.html" && git push)
+          git add icons/icon-192.png icons/icon-512.png manifest.webmanifest sw.js index.html
+          git diff --cached --quiet || (git commit -m "Add PNG PWA icons for iOS and Android compatibility" && git push)
