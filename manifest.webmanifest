@@ -1,0 +1,21 @@
+{
+  "name": "La Fabbrica dei Mostri",
+  "short_name": "FabbricaMostri",
+  "description": "Fondi mostri, gioca ai mini-giochi e sblocca premi nel laboratorio.",
+  "id": "/FabbricaMostri/",
+  "start_url": "/FabbricaMostri/",
+  "scope": "/FabbricaMostri/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1a103c",
+  "theme_color": "#3b1d7a",
+  "lang": "it",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
