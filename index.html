@@ -2,7 +2,12 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#3b1d7a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
   <title>La Fabbrica dei Mostri 🧪⚡</title>
 
   <!-- Tailwind CSS per layout responsive e stili rapidi -->
@@ -3261,5 +3266,7 @@
       });
     })();
   </script>
+  <script src="./pwa-install.js" defer></script>
+  <script src="./arcade-expansion.js" defer></script>
 </body>
 </html>
