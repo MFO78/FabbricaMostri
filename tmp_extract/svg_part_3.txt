@@ -1,0 +1,170 @@
+sition album-card" data-view-id="${m.id}">
+2784:                 <div class="w-20 h-20 mb-1">${renderMonsterSVG(m.traits, 'hyb_' + m.id, false, state.wornAccessories[m.id])}</div>
+2785:                 <div class="font-bold text-pink-300 text-sm">${m.name}</div>
+2786:                 <div class="text-[10px] text-amber-200 font-bold mt-0.5">${m.rarity}</div>
+2787:               </div>
+2788:             `;
+2789:           }).join('');
+2790:         }
+2791: 
+2792:         // Permette di cliccare un mostro nell'album per vederlo grande e coccolarlo!
+
+--- LINE 2811 ---
+2811:         const buyEggBtn = document.getElementById('btn-buy-egg');
+2812:         buyEggBtn.disabled = state.stars < 25;
+2813: 
+2814:         const grid = document.getElementById('shop-accessories-grid');
+2815:         grid.innerHTML = ACCESSORIES.map(acc => {
+2816:           const owned = state.unlockedAccessories.includes(acc.id);
+2817:           const canBuy = state.stars >= acc.cost;
+2818:           return `
+2819:             <div class="bg-indigo-900/70 border-2 ${owned ? 'border-lime-400' : 'border-purple-400/50'} rounded-2xl p-3 flex flex-col items-center text-center gap-1.5">
+2820:               <div class="text-4xl">${acc.icon}</div>
+2821:               <div class="font-bold text-sm text-white">${acc.name}</div>
+2822:               ${owned
+2823:                 ? `<span class="bg-lime-400/20 border border-lime-400 text-lime-300 font-bold text-xs px-3 py-1 rounded-xl">✅ Sbloccato!</span>`
+2824:                 : `<button type="button" data-buy-acc="${acc.id}" ${!canBuy ? 'disabled' : ''} class="buy-acc-btn game-btn btn-amber rounded-xl px-3.5 py-1.5 font-extrabold text-xs w-full">${acc.cost} ⭐</button>`
+
+--- LINE 2829 ---
+2829: 
+2830:         grid.querySelectorAll('.buy-acc-btn').forEach(btn => {
+2831:           btn.addEventListener('click', () => {
+2832:             const acc = ACCESSORIES.find(a => a.id === btn.dataset.buyAcc);
+2833:             if (!acc || state.stars < acc.cost || state.unlockedAccessories.includes(acc.id)) return;
+2834:             state.stars -= acc.cost;
+2835:             state.unlockedAccessories.push(acc.id);
+2836:             checkUnlocksAndMissions();
+2837:             saveState();
+2838:             SoundFX.playFanfare(true);
+2839:             launchConfetti(45);
+2840:             showToast(`Hai sbloccato: ${acc.icon} ${acc.name}! Mettilo ai tuoi mostri!`, '🎩');
+2841:             renderAll();
+2842:             renderShop();
+2843:           });
+
+--- LINE 2848 ---
+2848:         const crack1 = cracks >= 1 ? `<path d="M52 54 L66 66 L58 78" fill="none" stroke="#1e1b4b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+2849:         const crack2 = cracks >= 2 ? `<path d="M90 60 L75 74 L84 86 L68 94" fill="none" stroke="#1e1b4b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+2850:         return `
+2851:           <svg viewBox="0 0 140 140" class="w-full h-full drop-shadow-2xl">
+2852:             <defs>
+2853:               <linearGradient id="eggGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+2854:                 <stop offset="0%" stop-color="#fde047"/>
+2855:                 <stop offset="50%" stop-color="#f472b6"/>
+2856:                 <stop offset="100%" stop-color="#8b5cf6"/>
+2857:               </linearGradient>
+2858:             </defs>
+2859:             <ellipse cx="70" cy="126" rx="34" ry="8" fill="#000000" opacity="0.35"/>
+
+--- LINE 2876 ---
+2876:         document.getElementById('shop-modal').classList.add('hidden');
+2877: 
+2878:         eggTaps = 0;
+2879:         eggHatching = false;
+2880:         document.getElementById('egg-stage').innerHTML = renderEggSVG(0);
+2881:         document.getElementById('egg-progress-bar').style.width = '0%';
+2882:         document.getElementById('egg-tap-count').textContent = 'Tocca! (0 / 3)';
+2883:         document.getElementById('egg-prompt').textContent = 'Tocca l’uovo 3 volte per schiuderlo!';
+2884:         document.getElementById('egg-modal').classList.remove('hidden');
+2885:         SoundFX.playPop('C5');
+2886:       }
+2887: 
+2888:       function handleEggTap() {
+2889:         if (eggHatching) return;
+2890:         eggTaps += 1;
+2891:         const stage = document.getElementById('egg-stage');
+2892:         SoundFX.playEggCrack(eggTaps);
+2893: 
+2894:         stage.innerHTML = renderEggSVG(eggTaps);
+2895:         stage.classList.remove('animate-egg-wobble');
+2896:         void stage.offsetWidth;
+2897:         stage.classList.add('animate-egg-wobble');
+
+--- LINE 2900 ---
+2900:         document.getElementById('egg-tap-count').textContent = eggTaps < 3 ? `CRACK! (${eggTaps} / 3)` : 'BOOOOM! 🎉';
+2901: 
+2902:         if (eggTaps >= 3) {
+2903:           eggHatching = true;
+2904:           setTimeout(() => {
+2905:             document.getElementById('egg-modal').classList.add('hidden');
+2906:             // Sceglie uno Speciale non ancora scoperto, oppure crea un nuovo Ibrido!
+2907:             const undiscovered = SPECIAL_RECIPES.filter(r => !state.discoveredIds.includes(r.id));
+2908:             let hatchedMonster = null;
+2909:             let isNew = true;
+2910: 
+2911:             if (undiscovered.length > 0) {
+2912:               const pick = undiscovered[Math.floor(Math.random() * undiscovered.length)];
+2913:               state.discoveredIds.push(pick.id);
+2914:               hatchedMonster = pick;
+2915:             } else {
+2916:               // Tutti gli speciali già scoperti: genera un ibrido casuale divertente!
+2917:               const pool = state.discoveredIds;
+2918:               const a = pool[Math.floor(Math.random() * pool.length)];
+2919:               const b = pool[Math.floor(Math.random() * pool.length)];
+2920:               hatchedMonster = computeFusion(a, b);
+2921:               if (hatchedMonster.category === 'hybrid' && !state.hybrids.some(h => h.id === hatchedMonster.id)) {
+2922:                 state.hybrids.unshift(hatchedMonster);
+2923:               } else {
+2924:                 isNew = false;
+2925:               }
+2926:             }
+2927: 
+2928:             state.eggsHatched = (state.eggsHatched || 0) + 1;
+2929:             checkUnlocksAndMissions();
+2930:             saveState();
+2931:             renderAll();
+2932:             openRevealModal(hatchedMonster.id, isNew, false);
+2933:           }, 420);
+2934:         }
+2935:       }
+2936: 
+2937:       /* =======================================================================
+2938:          12C. ARENA AMICHEVOLE DEI MOSTRI (MINI-GIOCO GARA DI ENERGIA!)
+2939:          ======================================================================= */
+2940:       function stopArenaLoops() {
+
+--- LINE 2967 ---
+2967:           return `
+2968:             <button type="button" data-arena-pick="${m.id}" class="arena-pick-btn monster-card rounded-2xl p-2 flex flex-col items-center text-center">
+2969:               <div class="w-16 h-16 my-0.5 pointer-events-none">
+2970:                 ${renderMonsterSVG(m.traits, 'ar_' + m.id, false, state.wornAccessories[m.id])}
+2971:               </div>
+2972:               <div class="text-xs font-bold text-white truncate w-full">${m.name}</div>
+2973:               <div class="text-[10px] text-amber-300 font-bold mt-0.5">⚡${st.speed} 💪${st.power}</div>
+2974:             </button>
+2975:           `;
+2976:         }).join('');
+2977: 
+2978:         list.querySelectorAll('.arena-pick-btn').forEach(btn => {
+
+--- LINE 3002 ---
+3002:         document.getElementById('arena-result-box').classList.add('hidden');
+3003: 
+3004:         document.getElementById('arena-player-svg').innerHTML =
+3005:           `<div id="arena-p-anim" class="w-full h-full animate-monster">${renderMonsterSVG(playerMonster.traits, 'ap', false, state.wornAccessories[playerMonster.id])}</div>`;
+3006:         document.getElementById('arena-player-name').textContent = playerMonster.name;
+3007: 
+3008:         document.getElementById('arena-enemy-svg').innerHTML =
+3009:           `<div id="arena-e-anim" class="w-full h-full animate-monster">${renderMonsterSVG(enemy.traits, 'ae', false)}</div>`;
+3010:         document.getElementById('arena-enemy-name').textContent = 'Prof. ' + enemy.name;
+3011: 
+3012:         updateArenaUI();
+3013:         SoundFX.playPop('G5');
+3014: 
+3015:         // Timer di 10 secondi
+3016:         arenaState.timerId = setInterval(() => {
+3017:           if (!arenaState.active) return;
+
+--- LINE 3156 ---
+3156:           document.getElementById('reveal-modal').classList.add('hidden');
+3157:           SoundFX.playPop('F5');
+3158:         });
+3159:         document.getElementById('reveal-monster-stage').addEventListener('click', petRevealedMonster);
+3160: 
+3161:         // Rinomina Mostro
+3162:         document.getElementById('btn-edit-name').addEventListener('click', () => {
+3163:           const box = document.getElementById('rename-box');
+3164:           const input = document.getElementById('rename-input');
+3165:           const m = getMonsterById(currentRevealId);
+3166:           input.value = m ? m.name : '';
+3167:           box.classList.toggle('hidden');

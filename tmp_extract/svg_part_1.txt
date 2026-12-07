@@ -1,0 +1,303 @@
+
+--- LINE 283 ---
+283:       0%, 92%, 100% { transform: scaleY(1); }
+284:       96% { transform: scaleY(0.1); }
+285:     }
+286:     .monster-eyes {
+287:       transform-origin: center 62px;
+288:       animation: blink-eyes 4.2s infinite;
+289:     }
+290: 
+291:     @keyframes float-up-fade {
+292:       0% { transform: translateY(0) scale(0.7); opacity: 1; }
+293:       100% { transform: translateY(-65px) scale(1.35); opacity: 0; }
+294:     }
+
+--- LINE 591 ---
+591: 
+592:       <!-- Raggi luminosi rotanti sullo sfondo -->
+593:       <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-25">
+594:         <svg class="w-[460px] h-[460px] spin-rays" viewBox="0 0 200 200">
+595:           <g fill="#facc15">
+596:             <polygon points="100,100 92,0 108,0" />
+597:             <polygon points="100,100 92,0 108,0" transform="rotate(30 100 100)" />
+598:             <polygon points="100,100 92,0 108,0" transform="rotate(60 100 100)" />
+599:             <polygon points="100,100 92,0 108,0" transform="rotate(90 100 100)" />
+600:             <polygon points="100,100 92,0 108,0" transform="rotate(120 100 100)" />
+601:             <polygon points="100,100 92,0 108,0" transform="rotate(150 100 100)" />
+602:             <polygon points="100,100 92,0 108,0" transform="rotate(180 100 100)" />
+
+--- LINE 627 ---
+627:       </div>
+628: 
+629:       <!-- Palcoscenico del Mostro (Cliccabile per coccolarlo!) -->
+630:       <div id="reveal-monster-stage" class="relative z-10 mx-auto w-40 h-40 sm:w-48 sm:h-48 flex items-center justify-center cursor-pointer" title="Tocca il mostro per farlo saltare!">
+631:         <!-- SVG inserito via JS -->
+632:       </div>
+633:       <div class="relative z-10 text-xs text-cyan-200/80 font-medium -mt-1 mb-2">
+634:         👆 Tocca il mostro per fargli il solletico!
+635:       </div>
+636: 
+637:       <!-- Nome Mostro + Pulsante Rinomina -->
+638:       <div class="relative z-10 flex items-center justify-center gap-2 mb-1">
+
+--- LINE 658 ---
+658:         Descrizione divertente del mostro!
+659:       </p>
+660: 
+661:       <!-- Barra Camerino Accessori Rapidi -->
+662:       <div class="relative z-10 bg-indigo-950/75 border border-cyan-400/40 rounded-2xl p-2 mb-3">
+663:         <div class="text-[11px] font-bold text-cyan-200 mb-1.5">🎩 Metti un accessorio al tuo mostro:</div>
+664:         <div id="reveal-accessories" class="flex items-center justify-center gap-1.5 flex-wrap">
+665:           <!-- Popolato via JS -->
+666:         </div>
+667:       </div>
+668: 
+669:       <!-- Bottone Chiudi / Continua -->
+670:       <div class="relative z-10 flex items-center justify-center gap-3">
+671:         <button id="btn-close-reveal" class="game-btn btn-fuse rounded-2xl px-8 py-3 font-extrabold text-lg sm:text-xl text-white w-full">
+672:           EVVIVA! CONTINUA 🚀
+
+--- LINE 721 ---
+721:   </div>
+722: 
+723:   <!-- =========================================================================
+724:        MODALE NEGOZIO PREMI (Spendi le Stelle per Uova Misteriose & Accessori!)
+725:        ========================================================================= -->
+726:   <div id="shop-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+727:     <div class="w-full max-w-2xl max-h-[90vh] bg-gradient-to-b from-indigo-950 to-slate-900 border-4 border-pink-400 rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+728:       <!-- Header Negozio -->
+729:       <div class="p-4 bg-pink-900/50 border-b-2 border-pink-400/40 flex items-center justify-between gap-2">
+730:         <div>
+731:           <h2 class="text-xl sm:text-2xl font-extrabold text-amber-300 flex items-center gap-2">
+732:             🎁 Negozio dei Premi
+
+--- LINE 758 ---
+758:           </button>
+759:         </div>
+760: 
+761:         <!-- Sezione Cappelli & Occhiali -->
+762:         <div>
+763:           <h3 class="text-base sm:text-lg font-extrabold text-cyan-300 mb-2">
+764:             🎩 Cappelli e Occhiali per i tuoi Mostri
+765:           </h3>
+766:           <p class="text-xs text-indigo-200 mb-3">
+767:             Una volta sbloccati, puoi metterli a qualsiasi mostro cliccando 👕 sulla sua carta!
+768:           </p>
+769:           <div id="shop-accessories-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+770:             <!-- Popolato via JS -->
+771:           </div>
+772:         </div>
+773:       </div>
+774:     </div>
+775:   </div>
+776: 
+777:   <!-- =========================================================================
+
+--- LINE 1122 ---
+1122:         cosmo:     ['WOOOW! Voliamo tra le galassie! 🚀', 'Saluti da Saturno! 🪐', 'Super energia arcobaleno! 🌈']
+1123:       };
+1124: 
+1125:       /** Catalogo Accessori sbloccabili con le ⭐ Stelle e indossabili su ogni mostro! */
+1126:       const ACCESSORIES = [
+1127:         { id: 'shades',     name: 'Occhiali Cool',   icon: '🕶️', cost: 15 },
+1128:         { id: 'bowtie',     name: 'Papillon Festa',  icon: '🎀', cost: 15 },
+1129:         { id: 'tophat',     name: 'Cappello Mago',   icon: '🎩', cost: 20 },
+1130:         { id: 'cap',        name: 'Cappellino Top',  icon: '🧢', cost: 20 },
+1131:         { id: 'headphones', name: 'Cuffie da DJ',    icon: '🎧', cost: 25 },
+1132:         { id: 'pirate',     name: 'Cap. Pirata',     icon: '🏴‍☠️', cost: 30 }
+1133:       ];
+1134: 
+1135:       /**
+1136:        * Catalogo dei 10 Mostri Base (6 subito disponibili + 4 sbloccabili giocando!)
+1137:        * Ogni mostro ha un oggetto "traits" usato dal generatore SVG procedurale.
+1138:        */
+
+--- LINE 1206 ---
+1206:           desc: 'È arrivata su una nuvola rosa e sparge polvere magica brillante!',
+1207:           traits: {
+1208:             body: 'cloud', primary: '#c084fc', secondary: '#f472b6', belly: '#fce7f3',
+1209:             eyes: 'starry', mouth: 'tinyo', accHead: 'crown', accBack: 'halo', pattern: 'belly', cheeks: true
+1210:           }
+1211:         },
+1212:         {
+1213:           id: 'gelone',
+1214:           name: 'Gelone',
+1215:           element: 'ghiaccio',
+1216:           category: 'base',
+1217:           rarity: 'Sbloccabile',
+
+--- LINE 1296 ---
+1296:           id: 'fenicia', parents: ['fiammino', 'stellina'],
+1297:           name: 'Fenicia', element: 'magia', rarity: 'Leggendario',
+1298:           desc: 'Un uccellino magico di fuoco e stelle che vola lasciando scie di brillantini!',
+1299:           traits: { body: 'teardrop', primary: '#ec4899', secondary: '#facc15', belly: '#fde047', eyes: 'starry', mouth: 'beak', accHead: 'crown', accBack: 'wings', pattern: 'belly', cheeks: true }
+1300:         },
+1301:         {
+1302:           id: 'ranocchietto', parents: ['gocciolino', 'fogliolina'],
+1303:           name: 'Ranocchietto', element: 'erba', rarity: 'Speciale',
+1304:           desc: 'Fa salti altissimi sugli stagni e suona la chitarra sopra una ninfea gigante!',
+1305:           traits: { body: 'blob', primary: '#10b981', secondary: '#38bdf8', belly: '#a7f3d0', eyes: 'big2', mouth: 'tongue', accHead: 'sprout', accBack: 'none', pattern: 'spots', cheeks: true }
+1306:         },
+1307:         {
+
+--- LINE 1320 ---
+1320:           id: 'sirenotto', parents: ['gocciolino', 'stellina'],
+1321:           name: 'Sirenotto', element: 'magia', rarity: 'Epico',
+1322:           desc: 'Conosce tutte le canzoni segrete dei delfini e porta una coroncina di perle!',
+1323:           traits: { body: 'teardrop', primary: '#14b8a6', secondary: '#e879f9', belly: '#ccfbf1', eyes: 'starry', mouth: 'smile', accHead: 'crown', accBack: 'wings', pattern: 'belly', cheeks: true }
+1324:         },
+1325:         {
+1326:           id: 'lucciolo', parents: ['fogliolina', 'scintilla'],
+1327:           name: 'Lucciolo', element: 'elettrico', rarity: 'Speciale',
+1328:           desc: 'Usa le sue antenne luminose come torce per esplorare le caverne misteriose!',
+1329:           traits: { body: 'pear', primary: '#84cc16', secondary: '#fef08a', belly: '#fef9c3', eyes: 'cute2', mouth: 'smile', accHead: 'antennae', accBack: 'wings', pattern: 'stripes', cheeks: true }
+1330:         },
+1331:         {
+
+--- LINE 1368 ---
+1368:           id: 'krakenino', parents: ['gocciolino', 'gocciolino'],
+1369:           name: 'Krakenino', element: 'acqua', rarity: 'Epico',
+1370:           desc: 'Ha otto braccia morbide morbide per dare otto abbracci tutti insieme!',
+1371:           traits: { body: 'blob', primary: '#1d4ed8', secondary: '#38bdf8', belly: '#bae6fd', eyes: 'three', mouth: 'tinyo', accHead: 'crown', accBack: 'tentacles', pattern: 'spots', cheeks: true }
+1372:         },
+1373:         {
+1374:           id: 'ghiacciopazzo', parents: ['fiammino', 'gelone'],
+1375:           name: 'Caldofreddo', element: 'ghiaccio', rarity: 'Epico',
+1376:           desc: 'Non sa mai se ha caldo o freddo, perciò mangia coni gelato alla pizza!',
+1377:           traits: { body: 'crystal', primary: '#f43f5e', secondary: '#38bdf8', belly: '#e0f2fe', eyes: 'wink', mouth: 'grin', accHead: 'flame', accBack: 'aura', pattern: 'stripes', cheeks: true }
+1378:         },
+1379:         {
+
+--- LINE 1392 ---
+1392:           id: 'cristallina', parents: ['gelone', 'stellina'],
+1393:           name: 'Cristallina', element: 'ghiaccio', rarity: 'Leggendario',
+1394:           desc: 'Canta note di cristallo così belle che fanno nevicare piccole stelle d’argento!',
+1395:           traits: { body: 'crystal', primary: '#a855f7', secondary: '#67e8f9', belly: '#f3e8ff', eyes: 'starry', mouth: 'smile', accHead: 'crown', accBack: 'rays', pattern: 'belly', cheeks: true }
+1396:         },
+1397:         {
+1398:           id: 'megabot', parents: ['scintilla', 'robottino'],
+1399:           name: 'Mega-Bot 3000', element: 'robot', rarity: 'Leggendario',
+1400:           desc: 'Un super robot turbo-carico che sa volare e fa i compiti in 2 secondi!',
+1401:           traits: { body: 'robot', primary: '#f59e0b', secondary: '#22d3ee', belly: '#fef3c7', eyes: 'visor', mouth: 'grill', accHead: 'bolt', accBack: 'wings', pattern: 'screen', cheeks: false }
+1402:         },
+1403:         {
+
+--- LINE 1440 ---
+1440:           id: 'tortamagia', parents: ['stellina', 'ciambellino'],
+1441:           name: 'Torta-Magica', element: 'dolce', rarity: 'Leggendario',
+1442:           desc: 'Esprime desideri segreti a ogni candelina che accende sulla sua testa!',
+1443:           traits: { body: 'mushroom', primary: '#ec4899', secondary: '#fde047', belly: '#fef3c7', eyes: 'starry', mouth: 'smile', accHead: 'crown', accBack: 'rays', pattern: 'spots', cheeks: true }
+1444:         },
+1445:         {
+1446:           id: 'caramellotto', parents: ['scintilla', 'ciambellino'],
+1447:           name: 'Frizzantino', element: 'dolce', rarity: 'Speciale',
+1448:           desc: 'È fatto di caramelle frizzanti che scoppiettano allegramente mentre balla!',
+1449:           traits: { body: 'star', primary: '#f43f5e', secondary: '#facc15', belly: '#fecdd3', eyes: 'wink', mouth: 'grin', accHead: 'bolt', accBack: 'aura', pattern: 'spots', cheeks: true }
+1450:         }
+1451:       ];
+
+--- LINE 1505 ---
+1505:         },
+1506:         {
+1507:           id: 'm8',
+1508:           text: 'Sblocca un Cappello o Occhiali nel 🎁 Negozio Premi!',
+1509:           check: (s) => Math.min((s.unlockedAccessories || []).length, 1),
+1510:           target: 1,
+1511:           reward: 20
+1512:         },
+1513:         {
+1514:           id: 'm9',
+1515:           text: 'Fai 9 fusioni per sbloccare il dinosauro 🦖 Dinotto!',
+1516:           check: (s) => Math.min(s.totalFusions, 9),
+1517:           target: 9,
+
+--- LINE 1543 ---
+1543:           discoveredIds: ['fiammino', 'gocciolino', 'fogliolina', 'scintilla', 'melmetto', 'stellina'],
+1544:           hybrids: [],            // Mostri ibridi creati proceduralmente
+1545:           customNames: {},        // Eventuali nomi cambiati dal bambino
+1546:           unlockedAccessories: [],// Accessori comprati con le stelle
+1547:           wornAccessories: {},    // Mappa monsterId -> accessoryId
+1548:           stars: 0,
+1549:           totalFusions: 0,
+1550:           arenaWins: 0,
+1551:           eggsHatched: 0,
+1552:           completedMissions: []
+1553:         };
+1554:       }
+1555: 
+1556:       let state = loadState();
+1557:       let pods = [null, null];     // ID dei 2 mostri attualmente nelle capsule
+1558:       let currentFilter = 'all';   // Filtro inventario
+1559:       let isFusing = false;        // Blocca input durante l'animazione
+
+--- LINE 1562 ---
+1562: 
+1563:       // Stato Uovo Misterioso & Arena
+1564:       let eggTaps = 0;
+1565:       let eggHatching = false;
+1566:       let arenaState = {
+1567:         active: false,
+1568:         timerId: null,
+1569:         enemyLoopId: null,
+1570:         timeLeft: 10,
+1571:         tug: 50,         // 0 = perde, 100 = vince
+1572:         superCharge: 0,
+1573:         playerMonster: null,
+
+--- LINE 1585 ---
+1585:             discoveredIds: Array.isArray(parsed.discoveredIds) ? parsed.discoveredIds : getDefaultState().discoveredIds,
+1586:             hybrids: Array.isArray(parsed.hybrids) ? parsed.hybrids : [],
+1587:             customNames: parsed.customNames || {},
+1588:             unlockedAccessories: Array.isArray(parsed.unlockedAccessories) ? parsed.unlockedAccessories : [],
+1589:             wornAccessories: parsed.wornAccessories || {},
+1590:             completedMissions: Array.isArray(parsed.completedMissions) ? parsed.completedMissions : []
+1591:           };
+1592:         } catch (err) {
+1593:           console.warn('Errore caricamento salvataggio:', err);
+1594:           return getDefaultState();
+1595:         }
+1596:       }
+1597: 
+
+--- LINE 1741 ---
+1741:         const eyesPool = [mA.traits.eyes, mB.traits.eyes, 'three', 'starry', 'cyclops'];
+1742:         const mouthsPool = [mA.traits.mouth, mB.traits.mouth, 'grin', 'tongue', 'fangs'];
+1743:         const backPool = [mA.traits.accBack, mB.traits.accBack, 'wings', 'aura', 'rays', 'tentacles'];
+1744:         const headPool = [mA.traits.accHead, mB.traits.accHead, 'horns', 'crown', 'unicorn', 'bolt'];
+1745: 
+1746:         // Calcola la generazione (più fondi ibridi tra loro, più diventano rari!)
+1747:         const genA = mA.gen || (mA.category === 'special' ? 2 : 1);
+1748:         const genB = mB.gen || (mB.category === 'special' ? 2 : 1);
+1749:         const gen = Math.min(5, Math.max(genA, genB) + 1);
+1750: 
+1751:         let rarity = 'Ibrido Raro';
+1752:         if (gen === 3) rarity = 'Ibrido Epico';
+
+--- LINE 1784 ---
+1784:          6. RENDERER SVG PROCEDURALE DEI MOSTRI
+1785:          Disegna mostri cartoon ad alta definizione, colorati e animati.
+1786:          ======================================================================= */
+1787:       function renderMonsterSVG(traits, uniqueSuffix = '', silhouette = false, accessoryId = null) {
+1788:         const uid = 'm_' + uniqueSuffix + '_' + Math.random().toString(36).slice(2, 7);
+1789:         const outline = silhouette ? '#0f172a' : '#261447';
+1790:         const pColor = silhouette ? '#1e1b4b' : traits.primary;
+1791:         const sColor = silhouette ? '#312e81' : traits.secondary;
+1792:         const bColor = silhouette ? '#1e1b4b' : traits.belly;
+1793: 
+1794:         // --- Strato 1: Accessori posteriori (Ali, Raggi, Aura, Tentacoli) ---
+1795:         let backSvg = '';
+1796:         if (traits.accBack === 'wings') {
+1797:           backSvg = `
+1798:             <path d="M36 74 C6 46, 6 95, 34 94 Z" fill="${sColor}" stroke="${outline}" stroke-width="4" stroke-linejoin="round"/>
+1799:             <path d="M104 74 C134 46, 134 95, 106 94 Z" fill="${sColor}" stroke="${outline}" stroke-width="4" stroke-linejoin="round"/>
+1800:           `;
+1801:         } else if (traits.accBack === 'rays' && !silhouette) {
+1802:           backSvg = `
+
+--- LINE 1905 ---
+1905:           switch (traits.eyes) {
+1906:             case 'cyclops':
+1907:               eyesSvg = `
+1908:                 <g class="monster-eyes">
+1909:                   <circle cx="70"
