@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fabbrica-mostri-v6';
+const CACHE_NAME = 'fabbrica-mostri-v7';
 const ASSETS = [
   './',
   './index.html',
