@@ -39,6 +39,7 @@
   let state = loadState();
   let activeCleanup = null;
   let revealCategory = 'hair';
+  let revealWardrobeOpen = false;
 
   function loadState() {
     try {
@@ -87,50 +88,96 @@
     { id: 'dragon', icon: '🐉', name: 'Drago Guardiano', cost: 65 }
   ];
 
+  const SVG_DEFS = `
+    <defs class="monster-acc-defs">
+      <linearGradient id="accGold" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#fef08a"/>
+        <stop offset="55%" stop-color="#facc15"/>
+        <stop offset="100%" stop-color="#ca8a04"/>
+      </linearGradient>
+      <linearGradient id="accPink" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#f9a8d4"/>
+        <stop offset="100%" stop-color="#db2777"/>
+      </linearGradient>
+      <linearGradient id="accBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#7dd3fc"/>
+        <stop offset="100%" stop-color="#0284c7"/>
+      </linearGradient>
+      <linearGradient id="accRed" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#f87171"/>
+        <stop offset="100%" stop-color="#b91c1c"/>
+      </linearGradient>
+      <linearGradient id="accPurple" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#c084fc"/>
+        <stop offset="100%" stop-color="#6b21a8"/>
+      </linearGradient>
+      <linearGradient id="accLens" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+        <stop offset="50%" stop-color="#0f172a" stop-opacity="0.92"/>
+        <stop offset="100%" stop-color="#1e293b" stop-opacity="0.96"/>
+      </linearGradient>
+      <linearGradient id="accSilver" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#cbd5e1"/>
+      </linearGradient>
+      <linearGradient id="accBrown" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#92400e"/>
+        <stop offset="100%" stop-color="#451a03"/>
+      </linearGradient>
+      <linearGradient id="accRainbow" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#ef4444"/>
+        <stop offset="33%" stop-color="#facc15"/>
+        <stop offset="66%" stop-color="#22c55e"/>
+        <stop offset="100%" stop-color="#38bdf8"/>
+      </linearGradient>
+    </defs>
+  `;
+
+  // Coordinate normalizzate locali per ogni slot (centrate in 0,0)
   const ACCESSORIES = {
     hair: [
-      { id: 'hair_punk', icon: '⚡', name: 'Ciuffo Punk', cost: 0, svg: '<path d="M76 52 L88 18 L100 44 L112 14 L122 48 L134 24 L132 54 Z" fill="#ec4899" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>' },
-      { id: 'hair_afro', icon: '☁️', name: 'Riccioli Afro', cost: 0, svg: '<g fill="#581c87" stroke="#c084fc" stroke-width="3"><circle cx="72" cy="46" r="16"/><circle cx="92" cy="34" r="18"/><circle cx="114" cy="34" r="18"/><circle cx="132" cy="46" r="16"/></g>' },
-      { id: 'hair_pigtails', icon: '🎀', name: 'Codini Simpatici', cost: 0, svg: '<g stroke="#fff" stroke-width="2.5"><ellipse cx="52" cy="54" rx="14" ry="20" fill="#f59e0b" transform="rotate(-18 52 54)"/><ellipse cx="148" cy="54" rx="14" ry="20" fill="#f59e0b" transform="rotate(18 148 54)"/><circle cx="62" cy="44" r="6" fill="#ec4899"/><circle cx="138" cy="44" r="6" fill="#ec4899"/></g>' },
-      { id: 'hair_rainbow', icon: '🌈', name: 'Cresta Arcobaleno', cost: 15, svg: '<g stroke="#fff" stroke-width="2"><path d="M84 48 L92 14 L100 46 Z" fill="#ef4444"/><path d="M94 46 L102 10 L110 46 Z" fill="#facc15"/><path d="M104 48 L114 14 L122 48 Z" fill="#22d3ee"/></g>' },
-      { id: 'hair_long', icon: '✨', name: 'Chioma Lunga', cost: 15, svg: '<path d="M58 52 C52 95 48 128 60 144 C66 112 68 78 72 56 Z M142 52 C148 95 152 128 140 144 C134 112 132 78 128 56 Z M66 48 Q100 22 134 48 Q100 38 66 48 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/>' },
-      { id: 'hair_mad', icon: '🧪', name: 'Capelli Scienziato', cost: 20, svg: '<path d="M56 62 L38 42 L62 46 L52 24 L76 38 L86 16 L100 34 L114 16 L124 38 L148 24 L138 46 L162 42 L144 62 Q100 44 56 62 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="2.5" stroke-linejoin="round"/>' }
+      { id: 'hair_punk', icon: '⚡', name: 'Ciuffo Punk', cost: 0, svg: '<g stroke="#1e1b4b" stroke-width="2.6" stroke-linejoin="round"><path d="M-24 6 C-26 -8 -14 -24 -8 -28 C-8 -16 -2 -12 2 -32 C10 -16 14 -12 20 -24 C24 -10 24 0 22 6 Q0 -2 -24 6 Z" fill="url(#accPink)"/><path d="M-12 -14 C-8 -20 -4 -22 0 -24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.75"/></g>' },
+      { id: 'hair_afro', icon: '☁️', name: 'Riccioli Afro', cost: 0, svg: '<g fill="url(#accPurple)" stroke="#1e1b4b" stroke-width="2.6"><circle cx="-26" cy="2" r="14"/><circle cx="-12" cy="-10" r="16"/><circle cx="10" cy="-11" r="16"/><circle cx="26" cy="2" r="14"/><circle cx="0" cy="-4" r="15" stroke="none"/><path d="M-18 -16 C-12 -22 -4 -22 2 -18" fill="none" stroke="#f3e8ff" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/></g>' },
+      { id: 'hair_pigtails', icon: '🎀', name: 'Codini Simpatici', cost: 0, svg: '<g stroke="#1e1b4b" stroke-width="2.5"><ellipse cx="-42" cy="14" rx="13" ry="19" fill="url(#accGold)" transform="rotate(-22 -42 14)"/><ellipse cx="42" cy="14" rx="13" ry="19" fill="url(#accGold)" transform="rotate(22 42 14)"/><path d="M-28 2 Q0 -14 28 2 Q0 -4 -28 2 Z" fill="url(#accGold)"/><circle cx="-32" cy="2" r="6" fill="url(#accPink)"/><circle cx="32" cy="2" r="6" fill="url(#accPink)"/></g>' },
+      { id: 'hair_rainbow', icon: '🌈', name: 'Cresta Arcobaleno', cost: 15, svg: '<g stroke="#1e1b4b" stroke-width="2.4" stroke-linejoin="round"><path d="M-22 6 C-22 -14 -8 -30 0 -32 C10 -30 22 -14 22 6 Q0 -4 -22 6 Z" fill="url(#accRainbow)"/><path d="M-8 -18 Q0 -25 8 -18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.75"/></g>' },
+      { id: 'hair_long', icon: '✨', name: 'Chioma Lunga', cost: 15, layer: 'back', svg: '<g stroke="#1e1b4b" stroke-width="2.5"><path d="M-40 4 C-48 34 -48 64 -34 82 C-24 68 -24 38 -22 10 Z" fill="url(#accGold)"/><path d="M40 4 C48 34 48 64 34 82 C24 68 24 38 22 10 Z" fill="url(#accGold)"/><path d="M-36 6 Q0 -18 36 6 Q0 -6 -36 6 Z" fill="url(#accGold)"/></g>' },
+      { id: 'hair_mad', icon: '🧪', name: 'Capelli Scienziato', cost: 20, svg: '<g stroke="#475569" stroke-width="2.4" stroke-linejoin="round"><path d="M-34 10 L-50 -8 L-28 -4 L-36 -24 L-14 -12 L-4 -30 L8 -14 L22 -28 L24 -8 L46 -18 L34 2 L50 8 L30 12 Q0 -4 -34 10 Z" fill="url(#accSilver)"/></g>' }
     ],
     hat: [
-      { id: 'hat_cap', icon: '🧢', name: 'Berretto Sport', cost: 0, svg: '<g stroke="#fff" stroke-width="2.5"><path d="M64 46 C66 20 134 20 136 46 Z" fill="#0ea5e9"/><path d="M60 46 H154 C150 54 136 54 124 50 H60 Z" fill="#0284c7"/></g>' },
-      { id: 'hat_top', icon: '🎩', name: 'Cilindro Magico', cost: 15, svg: '<g stroke="#facc15" stroke-width="2.5"><rect x="74" y="10" width="52" height="34" rx="5" fill="#1e1b4b"/><rect x="74" y="34" width="52" height="8" fill="#ec4899"/><ellipse cx="100" cy="45" rx="44" ry="7" fill="#1e1b4b"/></g>' },
-      { id: 'hat_crown', icon: '👑', name: 'Corona Dorata', cost: 20, svg: '<g stroke="#92400e" stroke-width="2.5" stroke-linejoin="round"><path d="M66 46 L72 18 L88 32 L100 12 L112 32 L128 18 L134 46 Z" fill="#facc15"/><circle cx="100" cy="36" r="4.5" fill="#ef4444"/><circle cx="82" cy="38" r="3.5" fill="#38bdf8"/><circle cx="118" cy="38" r="3.5" fill="#38bdf8"/></g>' },
-      { id: 'hat_wizard', icon: '🧙', name: 'Cappello Mago', cost: 25, svg: '<g stroke="#fde047" stroke-width="2.5" stroke-linejoin="round"><path d="M62 46 L102 4 L138 46 Z" fill="#6d28d9"/><ellipse cx="100" cy="47" rx="48" ry="8" fill="#5b21b6"/><circle cx="98" cy="24" r="3.5" fill="#fde047"/><circle cx="112" cy="36" r="2.5" fill="#fde047"/></g>' },
-      { id: 'hat_astro', icon: '👩‍🚀', name: 'Casco Spaziale', cost: 30, svg: '<circle cx="100" cy="76" r="56" fill="rgba(186,230,253,0.18)" stroke="#e0f2fe" stroke-width="5"/><path d="M66 46 C76 34 94 30 112 34" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.7"/>' },
-      { id: 'hat_phones', icon: '🎧', name: 'Cuffie Neon', cost: 30, svg: '<g stroke="#22d3ee" stroke-width="4" fill="none"><path d="M52 78 C52 26 148 26 148 78"/><rect x="40" y="68" width="16" height="30" rx="8" fill="#ec4899" stroke="#fff" stroke-width="2.5"/><rect x="144" y="68" width="16" height="30" rx="8" fill="#ec4899" stroke="#fff" stroke-width="2.5"/></g>' }
+      { id: 'hat_cap', icon: '🧢', name: 'Berretto Sport', cost: 0, svg: '<g stroke="#1e1b4b" stroke-width="2.6" stroke-linejoin="round"><path d="M-32 4 C-30 -20 30 -20 32 4 Z" fill="url(#accBlue)"/><path d="M-34 4 H46 C42 12 24 12 10 8 H-34 Z" fill="#0369a1"/><path d="M-16 -10 Q0 -16 14 -10" fill="none" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/></g>' },
+      { id: 'hat_top', icon: '🎩', name: 'Cilindro Magico', cost: 15, svg: '<g stroke="#1e1b4b" stroke-width="2.6" stroke-linejoin="round"><ellipse cx="0" cy="4" rx="40" ry="7" fill="#1e293b"/><rect x="-24" y="-32" width="48" height="36" rx="6" fill="#0f172a"/><rect x="-24" y="-8" width="48" height="8" fill="url(#accPink)"/><line x1="-14" y1="-26" x2="-14" y2="-12" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.35"/></g>' },
+      { id: 'hat_crown', icon: '👑', name: 'Corona Dorata', cost: 20, svg: '<g stroke="#78350f" stroke-width="2.6" stroke-linejoin="round"><path d="M-30 6 L-26 -22 L-10 -8 L0 -28 L10 -8 L26 -22 L30 6 Q0 12 -30 6 Z" fill="url(#accGold)"/><circle cx="0" cy="-4" r="4.5" fill="url(#accRed)" stroke="#fff" stroke-width="1.4"/><circle cx="-16" cy="-2" r="3.5" fill="url(#accBlue)" stroke="#fff" stroke-width="1.2"/><circle cx="16" cy="-2" r="3.5" fill="url(#accBlue)" stroke="#fff" stroke-width="1.2"/></g>' },
+      { id: 'hat_wizard', icon: '🧙', name: 'Cappello Mago', cost: 25, svg: '<g stroke="#1e1b4b" stroke-width="2.6" stroke-linejoin="round"><ellipse cx="0" cy="6" rx="44" ry="8" fill="#4c1d95"/><path d="M-30 4 C-18 -14 -6 -28 4 -38 C10 -22 20 -10 30 4 Z" fill="url(#accPurple)"/><circle cx="0" cy="-14" r="3.5" fill="#fef08a" stroke="none"/><circle cx="12" cy="-4" r="2.5" fill="#fef08a" stroke="none"/></g>' },
+      { id: 'hat_astro', icon: '👩‍🚀', name: 'Casco Spaziale', cost: 30, svg: '<g><circle cx="0" cy="24" r="50" fill="rgba(186,230,253,0.16)" stroke="#e0f2fe" stroke-width="4"/><path d="M-30 -2 C-20 -14 -4 -18 12 -14" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.7"/></g>' },
+      { id: 'hat_phones', icon: '🎧', name: 'Cuffie Neon', cost: 30, svg: '<g stroke="#1e1b4b" stroke-width="2.5"><path d="M-44 28 C-44 -18 44 -18 44 28" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round"/><rect x="-54" y="18" width="16" height="28" rx="8" fill="url(#accPink)"/><rect x="38" y="18" width="16" height="28" rx="8" fill="url(#accPink)"/></g>' }
     ],
     glasses: [
-      { id: 'gl_round', icon: '👓', name: 'Occhiali Scienziato', cost: 0, svg: '<g fill="rgba(186,230,253,0.35)" stroke="#0f172a" stroke-width="4"><circle cx="78" cy="78" r="16"/><circle cx="122" cy="78" r="16"/><line x1="94" y1="78" x2="106" y2="78"/></g>' },
-      { id: 'gl_cool', icon: '🕶️', name: 'Occhiali da Sole', cost: 15, svg: '<g stroke="#ffffff" stroke-width="2.5"><rect x="58" y="66" width="38" height="24" rx="7" fill="#0f172a"/><rect x="104" y="66" width="38" height="24" rx="7" fill="#0f172a"/><line x1="96" y1="74" x2="104" y2="74" stroke-width="4"/><line x1="66" y1="72" x2="78" y2="72" stroke="#38bdf8" stroke-width="2.5"/></g>' },
-      { id: 'gl_star', icon: '⭐', name: 'Occhiali a Stella', cost: 20, svg: '<g fill="#facc15" stroke="#b45309" stroke-width="2.5"><polygon points="78,60 83,72 96,72 86,80 90,93 78,85 66,93 70,80 60,72 73,72"/><polygon points="122,60 127,72 140,72 130,80 134,93 122,85 110,93 114,80 104,72 117,72"/><line x1="92" y1="76" x2="108" y2="76" stroke="#b45309" stroke-width="4"/></g>' },
-      { id: 'gl_visor', icon: '🥽', name: 'Visiera Laser', cost: 25, svg: '<rect x="56" y="65" width="88" height="24" rx="12" fill="rgba(34,211,238,0.65)" stroke="#cffafe" stroke-width="3.5"/><line x1="68" y1="77" x2="132" y2="77" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>' },
-      { id: 'gl_mono', icon: '🧐', name: 'Monocolo Oro', cost: 20, svg: '<g fill="none" stroke="#facc15" stroke-width="3.5"><circle cx="122" cy="78" r="16" fill="rgba(254,249,195,0.28)"/><path d="M136 88 Q144 114 134 136" stroke-dasharray="4 3"/></g>' }
+      { id: 'gl_round', icon: '👓', name: 'Occhiali Scienziato', cost: 0, svg: '<g stroke="#1e1b4b" stroke-width="3.6" fill="rgba(186,230,253,0.32)"><circle cx="-21" cy="0" r="15"/><circle cx="21" cy="0" r="15"/><path d="M-6 0 Q0 -4 6 0" fill="none"/><path d="M-28 -6 L-20 -10" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/><path d="M14 -6 L22 -10" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/></g>' },
+      { id: 'gl_cool', icon: '🕶️', name: 'Occhiali da Sole', cost: 15, svg: '<g stroke="#1e1b4b" stroke-width="2.8" stroke-linejoin="round"><path d="M-40 -10 H-4 L-7 8 C-9 13 -15 15 -22 15 C-31 15 -38 10 -40 -10 Z" fill="url(#accLens)"/><path d="M4 -10 H40 C38 10 31 15 22 15 C15 15 9 13 7 8 Z" fill="url(#accLens)"/><line x1="-6" y1="-6" x2="6" y2="-6" stroke-width="4"/><line x1="-32" y1="-4" x2="-22" y2="-4" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/><line x1="12" y1="-4" x2="22" y2="-4" stroke="#7dd3fc" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/></g>' },
+      { id: 'gl_star', icon: '⭐', name: 'Occhiali a Stella', cost: 20, svg: '<g fill="url(#accGold)" stroke="#92400e" stroke-width="2.4" stroke-linejoin="round"><polygon points="-22,-18 -17,-6 -4,-6 -14,2 -10,14 -22,6 -34,14 -30,2 -40,-6 -27,-6"/><polygon points="22,-18 27,-6 40,-6 30,2 34,14 22,6 10,14 14,2 4,-6 17,-6"/><line x1="-8" y1="-2" x2="8" y2="-2" stroke="#92400e" stroke-width="3.5"/></g>' },
+      { id: 'gl_visor', icon: '🥽', name: 'Visiera Laser', cost: 25, svg: '<g><rect x="-42" y="-12" width="84" height="24" rx="12" fill="rgba(34,211,238,0.68)" stroke="#1e1b4b" stroke-width="3"/><line x1="-28" y1="-3" x2="28" y2="-3" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/></g>' },
+      { id: 'gl_mono', icon: '🧐', name: 'Monocolo Oro', cost: 20, svg: '<g fill="none" stroke="url(#accGold)" stroke-width="3.5"><circle cx="21" cy="0" r="15" fill="rgba(254,249,195,0.28)"/><path d="M35 10 Q42 32 32 52" stroke="#facc15" stroke-width="2.4" stroke-dasharray="4 3"/></g>' }
     ],
     beard: [
-      { id: 'bd_mustache', icon: '🥸', name: 'Baffi a Manubrio', cost: 0, svg: '<path d="M100 106 C90 96 74 96 66 108 C76 112 88 112 100 108 C112 112 124 112 134 108 C126 96 110 96 100 106 Z" fill="#451a03" stroke="#fef3c7" stroke-width="2"/>' },
-      { id: 'bd_wizard', icon: '🧙', name: 'Barba da Saggio', cost: 15, svg: '<path d="M70 106 Q100 116 130 106 Q126 144 100 156 Q74 144 70 106 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5"/>' },
-      { id: 'bd_goatee', icon: '🎸', name: 'Pizzetto Rock', cost: 15, svg: '<path d="M86 114 Q100 120 114 114 L106 138 Q100 144 94 138 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>' },
-      { id: 'bd_pirate', icon: '🏴‍☠️', name: 'Baffoni Pirata', cost: 20, svg: '<path d="M62 110 Q80 94 100 106 Q120 94 138 110 Q122 124 100 114 Q78 124 62 110 Z" fill="#7c2d12" stroke="#fdba74" stroke-width="2"/>' },
-      { id: 'bd_rainbow', icon: '🌈', name: 'Barba Arcobaleno', cost: 25, svg: '<g stroke="#fff" stroke-width="1.5"><path d="M74 108 Q100 118 126 108 L120 124 Q100 132 80 124 Z" fill="#f43f5e"/><path d="M80 124 Q100 132 120 124 L112 138 Q100 146 88 138 Z" fill="#facc15"/><path d="M88 138 Q100 146 112 138 L100 154 Z" fill="#22d3ee"/></g>' }
+      { id: 'bd_mustache', icon: '🥸', name: 'Baffi a Manubrio', cost: 0, svg: '<path d="M0 0 C-10 -10 -28 -8 -34 4 C-24 10 -12 8 0 3 C12 8 24 10 34 4 C28 -8 10 -10 0 0 Z" fill="url(#accBrown)" stroke="#1e1b4b" stroke-width="2.4" stroke-linejoin="round"/>' },
+      { id: 'bd_wizard', icon: '🧙', name: 'Barba da Saggio', cost: 15, svg: '<path d="M-28 -2 Q0 8 28 -2 C26 24 14 40 0 44 C-14 40 -26 24 -28 -2 Z" fill="url(#accSilver)" stroke="#475569" stroke-width="2.4" stroke-linejoin="round"/>' },
+      { id: 'bd_goatee', icon: '🎸', name: 'Pizzetto Rock', cost: 15, svg: '<path d="M-13 4 Q0 10 13 4 L7 26 Q0 32 -7 26 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round"/>' },
+      { id: 'bd_pirate', icon: '🏴‍☠️', name: 'Baffoni Pirata', cost: 20, svg: '<path d="M-36 4 Q-18 -12 0 0 Q18 -12 36 4 Q20 16 0 7 Q-20 16 -36 4 Z" fill="url(#accBrown)" stroke="#1e1b4b" stroke-width="2.4" stroke-linejoin="round"/>' },
+      { id: 'bd_rainbow', icon: '🌈', name: 'Barba Arcobaleno', cost: 25, svg: '<path d="M-26 0 Q0 10 26 0 C22 22 12 36 0 40 C-12 36 -22 22 -26 0 Z" fill="url(#accRainbow)" stroke="#1e1b4b" stroke-width="2.4" stroke-linejoin="round"/>' }
     ],
     clothes: [
-      { id: 'cl_bowtie', icon: '🎀', name: 'Papillon Rosso', cost: 0, svg: '<g stroke="#fff" stroke-width="2" stroke-linejoin="round"><polygon points="74,132 98,144 74,156" fill="#ef4444"/><polygon points="126,132 102,144 126,156" fill="#ef4444"/><circle cx="100" cy="144" r="6" fill="#b91c1c"/></g>' },
-      { id: 'cl_tie', icon: '👔', name: 'Cravatta Elegante', cost: 0, svg: '<g stroke="#fff" stroke-width="2" stroke-linejoin="round"><polygon points="94,136 106,136 103,146 97,146" fill="#2563eb"/><polygon points="97,146 103,146 109,176 100,186 91,176" fill="#3b82f6"/></g>' },
-      { id: 'cl_scarf', icon: '🧣', name: 'Sciarpa Calda', cost: 15, svg: '<g stroke="#fff" stroke-width="2"><rect x="64" y="132" width="72" height="16" rx="8" fill="#10b981"/><rect x="114" y="144" width="16" height="32" rx="5" fill="#059669"/><line x1="76" y1="132" x2="76" y2="148" stroke="#facc15" stroke-width="3"/><line x1="96" y1="132" x2="96" y2="148" stroke="#facc15" stroke-width="3"/></g>' },
-      { id: 'cl_cape', icon: '🦸', name: 'Mantello Eroe', cost: 20, svg: '<path d="M64 134 Q100 146 136 134 L156 188 Q100 176 44 188 Z" fill="#dc2626" fill-opacity="0.88" stroke="#facc15" stroke-width="3"/>' },
-      { id: 'cl_chain', icon: '📿', name: 'Collana Oro', cost: 25, svg: '<g fill="none" stroke="#facc15" stroke-width="4"><path d="M68 134 Q100 162 132 134"/><circle cx="100" cy="156" r="8" fill="#fde047" stroke="#92400e" stroke-width="2.5"/></g>' },
-      { id: 'cl_coat', icon: '🥼', name: 'Camice Laboratorio', cost: 30, svg: '<g stroke="#94a3b8" stroke-width="2.5"><path d="M60 138 L86 138 L98 164 L98 190 L52 190 Z" fill="#f8fafc"/><path d="M140 138 L114 138 L102 164 L102 190 L148 190 Z" fill="#f8fafc"/><rect x="116" y="164" width="16" height="12" rx="2" fill="#38bdf8"/></g>' }
+      { id: 'cl_bowtie', icon: '🎀', name: 'Papillon Rosso', cost: 0, svg: '<g stroke="#1e1b4b" stroke-width="2.4" stroke-linejoin="round"><path d="M-26 -10 L-4 0 L-26 10 Q-30 0 -26 -10 Z" fill="url(#accRed)"/><path d="M26 -10 L4 0 L26 10 Q30 0 26 -10 Z" fill="url(#accRed)"/><circle cx="0" cy="0" r="6" fill="#991b1b"/></g>' },
+      { id: 'cl_tie', icon: '👔', name: 'Cravatta Elegante', cost: 0, svg: '<g stroke="#1e1b4b" stroke-width="2.4" stroke-linejoin="round"><polygon points="-7,-6 7,-6 4,4 -4,4" fill="#1d4ed8"/><polygon points="-4,4 4,4 10,32 0,42 -10,32" fill="url(#accBlue)"/></g>' },
+      { id: 'cl_scarf', icon: '🧣', name: 'Sciarpa Calda', cost: 15, svg: '<g stroke="#1e1b4b" stroke-width="2.4" stroke-linejoin="round"><rect x="-34" y="-8" width="68" height="15" rx="7" fill="#10b981"/><rect x="12" y="4" width="15" height="28" rx="5" fill="#059669"/><line x1="-18" y1="-8" x2="-18" y2="7" stroke="#fef08a" stroke-width="3"/><line x1="2" y1="-8" x2="2" y2="7" stroke="#fef08a" stroke-width="3"/></g>' },
+      { id: 'cl_cape', icon: '🦸', name: 'Mantello Eroe', cost: 20, layer: 'back', svg: '<path d="M-34 -6 Q0 4 34 -6 L54 46 Q0 36 -54 46 Z" fill="url(#accRed)" stroke="#facc15" stroke-width="3" stroke-linejoin="round"/>' },
+      { id: 'cl_chain', icon: '📿', name: 'Collana Oro', cost: 25, svg: '<g fill="none" stroke="url(#accGold)" stroke-width="4"><path d="M-30 -6 Q0 22 30 -6" stroke-linecap="round"/><circle cx="0" cy="14" r="7.5" fill="url(#accGold)" stroke="#78350f" stroke-width="2.2"/></g>' },
+      { id: 'cl_coat', icon: '🥼', name: 'Camice Laboratorio', cost: 30, svg: '<g stroke="#475569" stroke-width="2.4" stroke-linejoin="round"><path d="M-36 -6 L-12 -6 L-2 18 L-2 42 L-44 42 Z" fill="url(#accSilver)"/><path d="M36 -6 L12 -6 L2 18 L2 42 L44 42 Z" fill="url(#accSilver)"/><rect x="14" y="16" width="14" height="10" rx="2" fill="url(#accBlue)"/></g>' }
     ],
     prop: [
-      { id: 'pr_wand', icon: '🪄', name: 'Bacchetta Magica', cost: 0, svg: '<g stroke="#fff" stroke-width="2"><line x1="152" y1="160" x2="178" y2="112" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/><polygon points="178,98 182,108 193,108 184,115 188,125 178,119 168,125 172,115 163,108 174,108" fill="#facc15"/></g>' },
-      { id: 'pr_balloon', icon: '🎈', name: 'Palloncino Stella', cost: 15, svg: '<g><path d="M168 130 Q162 154 156 172" fill="none" stroke="#e2e8f0" stroke-width="2.5"/><ellipse cx="170" cy="108" rx="18" ry="22" fill="#f43f5e" stroke="#fff" stroke-width="2.5"/><circle cx="164" cy="100" r="4" fill="#fff" opacity="0.6"/></g>' },
-      { id: 'pr_saber', icon: '⚔️', name: 'Spada Laser', cost: 25, svg: '<g><rect x="158" y="148" width="10" height="24" rx="3" fill="#475569" stroke="#cbd5e1" stroke-width="2"/><line x1="163" y1="148" x2="163" y2="86" stroke="#22d3ee" stroke-width="8" stroke-linecap="round"/><line x1="163" y1="148" x2="163" y2="86" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/></g>' },
-      { id: 'pr_guitar', icon: '🎸', name: 'Chitarra Rock', cost: 25, svg: '<g transform="rotate(24 166 144)" stroke="#fff" stroke-width="2"><rect x="163" y="96" width="6" height="44" fill="#78350f"/><ellipse cx="166" cy="152" rx="16" ry="20" fill="#ec4899"/><circle cx="166" cy="150" r="5" fill="#1e1b4b"/></g>' }
+      { id: 'pr_wand', icon: '🪄', name: 'Bacchetta Magica', cost: 0, svg: '<g stroke="#1e1b4b" stroke-width="2.2" stroke-linejoin="round"><line x1="-10" y1="22" x2="12" y2="-16" stroke="url(#accPurple)" stroke-width="6" stroke-linecap="round"/><polygon points="12,-28 16,-18 26,-18 18,-12 21,-2 12,-8 3,-2 6,-12 -2,-18 8,-18" fill="url(#accGold)"/></g>' },
+      { id: 'pr_balloon', icon: '🎈', name: 'Palloncino Stella', cost: 15, svg: '<g stroke="#1e1b4b" stroke-width="2.2"><path d="M6 -4 Q0 16 -4 32" fill="none" stroke="#e2e8f0" stroke-width="2.4"/><ellipse cx="8" cy="-22" rx="16" ry="20" fill="url(#accRed)"/><ellipse cx="2" cy="-28" rx="4" ry="6" fill="#fff" opacity="0.45" stroke="none"/></g>' },
+      { id: 'pr_saber', icon: '⚔️', name: 'Spada Laser', cost: 25, svg: '<g><rect x="-2" y="10" width="10" height="22" rx="3" fill="#475569" stroke="#1e1b4b" stroke-width="2.2"/><line x1="3" y1="10" x2="3" y2="-38" stroke="#22d3ee" stroke-width="8" stroke-linecap="round"/><line x1="3" y1="10" x2="3" y2="-38" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/></g>' },
+      { id: 'pr_guitar', icon: '🎸', name: 'Chitarra Rock', cost: 25, svg: '<g transform="rotate(20 4 4)" stroke="#1e1b4b" stroke-width="2.2"><rect x="1" y="-34" width="6" height="36" rx="2" fill="url(#accBrown)"/><ellipse cx="4" cy="14" rx="15" ry="18" fill="url(#accPink)"/><circle cx="4" cy="12" r="4.5" fill="#1e1b4b"/></g>' }
     ],
     frame: [
       { id: 'fr_star', icon: '✨', name: 'Aura Stellare', cost: 20, border: '#facc15', glow: '0 0 26px rgba(250, 204, 21, 0.75)' },
@@ -235,13 +282,82 @@
     return (ACCESSORIES[slot] || []).find((a) => a.id === id) || null;
   }
 
-  function buildWardrobeSvgMarkup(outfit) {
-    const order = ['clothes', 'hair', 'beard', 'glasses', 'hat', 'prop'];
-    const parts = order.map((slot) => {
-      const item = findAccessory(slot, outfit[slot]);
-      return item && item.svg ? item.svg : '';
-    }).join('');
-    return `<svg class="wardrobe-svg-layer" viewBox="0 0 200 200" aria-hidden="true">${parts}</svg>`;
+  function getMonsterAnchor(svg) {
+    const vb = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width > 0
+      ? svg.viewBox.baseVal
+      : { x: 0, y: 0, width: 160, height: 160 };
+    const cx = vb.x + vb.width / 2;
+    let eyeY = vb.y + vb.height * 0.41;
+    let scale = vb.width / 160;
+    let topY = vb.y + vb.height * 0.20;
+    let chinY = vb.y + vb.height * 0.56;
+    let neckY = vb.y + vb.height * 0.72;
+
+    try {
+      const eyes = svg.querySelector('.monster-eyes');
+      if (eyes) {
+        const eb = eyes.getBBox();
+        if (eb.width > 0 && eb.height > 0) {
+          eyeY = eb.y + eb.height * 0.5;
+          scale = Math.max(0.65, Math.min(1.35, eb.width / 62));
+          topY = eb.y - eb.height * 1.05;
+          chinY = eb.y + eb.height * 1.45;
+          neckY = eb.y + eb.height * 2.55;
+        }
+      }
+    } catch {
+      // Usa proporzioni standard dal viewBox
+    }
+    return { cx, eyeY, topY, chinY, neckY, scale, w: vb.width, h: vb.height, x: vb.x, y: vb.y };
+  }
+
+  function buildPlacedGroup(slot, item, anchor) {
+    const s = anchor.scale;
+    const pos = {
+      hair: { x: anchor.cx, y: anchor.topY, sc: s * 0.92 },
+      hat: { x: anchor.cx, y: anchor.topY - 2 * s, sc: s * 0.90 },
+      glasses: { x: anchor.cx, y: anchor.eyeY, sc: s * 0.88 },
+      beard: { x: anchor.cx, y: anchor.chinY, sc: s * 0.85 },
+      clothes: { x: anchor.cx, y: anchor.neckY, sc: s * 0.95 },
+      prop: { x: anchor.cx + 52 * s, y: anchor.neckY - 4 * s, sc: s * 0.85 }
+    }[slot];
+    if (!pos || !item || !item.svg) return '';
+    return `<g transform="translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}) scale(${pos.sc.toFixed(2)})">${item.svg}</g>`;
+  }
+
+  function integrateWardrobeIntoMonsterSvg(container, outfit) {
+    if (!container) return;
+    const svg = container.querySelector('svg');
+    if (!svg) return;
+
+    svg.querySelectorAll('.monster-acc-defs, .monster-acc-back, .monster-acc-front').forEach((n) => n.remove());
+
+    const activeItems = DRESSUP_SLOTS
+      .map((slot) => ({ slot, item: findAccessory(slot, outfit[slot]) }))
+      .filter((entry) => entry.item && entry.item.svg);
+
+    if (activeItems.length === 0) return;
+
+    const anchor = getMonsterAnchor(svg);
+    const backMarkup = activeItems
+      .filter(({ item }) => item.layer === 'back')
+      .map(({ slot, item }) => buildPlacedGroup(slot, item, anchor))
+      .join('');
+    const frontOrder = ['clothes', 'hair', 'beard', 'glasses', 'hat', 'prop'];
+    const frontMarkup = frontOrder
+      .map((slot) => {
+        const entry = activeItems.find((e) => e.slot === slot && e.item.layer !== 'back');
+        return entry ? buildPlacedGroup(entry.slot, entry.item, anchor) : '';
+      })
+      .join('');
+
+    svg.insertAdjacentHTML('afterbegin', SVG_DEFS);
+    if (backMarkup) {
+      svg.insertAdjacentHTML('afterbegin', `<g class="monster-acc-back" aria-hidden="true">${backMarkup}</g>`);
+    }
+    if (frontMarkup) {
+      svg.insertAdjacentHTML('beforeend', `<g class="monster-acc-front" aria-hidden="true">${frontMarkup}</g>`);
+    }
   }
 
   function injectAccessoryStyles() {
@@ -249,13 +365,32 @@
     const style = document.createElement('style');
     style.id = 'arcade-accessory-styles';
     style.textContent = `
-      .wardrobe-svg-layer {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-        z-index: 26;
+      #reveal-modal {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        align-items: flex-start;
+        padding: 0.75rem;
+      }
+      #reveal-modal > div {
+        margin: auto 0;
+        max-height: calc(100dvh - 1.5rem);
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      @media (max-width: 640px) {
+        #reveal-modal > div {
+          padding: 0.9rem 0.9rem calc(1.25rem + env(safe-area-inset-bottom, 0px)) !important;
+        }
+        #reveal-monster-stage {
+          width: 8.5rem !important;
+          height: 8.5rem !important;
+        }
+      }
+      #arcade-hub-dialog {
+        max-height: calc(100dvh - 1.5rem);
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
       }
       .acc-trail-dot {
         position: fixed;
@@ -291,12 +426,6 @@
     return state.equippedAccessories;
   }
 
-  function applyWardrobeToElement(el, outfit) {
-    if (!el) return;
-    el.querySelectorAll('.wardrobe-svg-layer').forEach((n) => n.remove());
-    el.insertAdjacentHTML('beforeend', buildWardrobeSvgMarkup(outfit));
-  }
-
   function applyAccessories() {
     injectAccessoryStyles();
     const frame = findAccessory('frame', state.equippedAccessories.frame);
@@ -304,7 +433,7 @@
     ['pod-0', 'pod-1'].forEach((id) => {
       const pod = document.getElementById(id);
       if (!pod) return;
-      applyWardrobeToElement(pod, state.equippedAccessories);
+      integrateWardrobeIntoMonsterSvg(pod, state.equippedAccessories);
       if (frame) {
         pod.style.borderColor = frame.border;
         pod.style.boxShadow = frame.glow;
@@ -316,7 +445,7 @@
 
     const revealStage = document.getElementById('reveal-monster-stage');
     if (revealStage) {
-      applyWardrobeToElement(revealStage, getActiveOutfitForStage(revealStage));
+      integrateWardrobeIntoMonsterSvg(revealStage, getActiveOutfitForStage(revealStage));
     }
   }
 
@@ -377,53 +506,65 @@
     const outfit = getActiveOutfitForStage(revealStage);
 
     panel.innerHTML = `
-      <div class="flex items-center justify-between gap-1 mb-2">
-        <span class="text-xs font-extrabold text-lime-300">👗 Vesti questo Mostro</span>
+      <div class="flex items-center justify-between gap-1.5">
+        <button type="button" id="reveal-acc-toggle" aria-expanded="${revealWardrobeOpen ? 'true' : 'false'}" aria-controls="reveal-acc-body" class="flex items-center gap-1.5 text-xs font-extrabold text-lime-300 py-0.5">
+          <span>👗 Vesti Mostro</span>
+          <span aria-hidden="true">${revealWardrobeOpen ? '▴' : '▾'}</span>
+        </button>
         <div class="flex gap-1">
           <button type="button" id="reveal-acc-random" class="game-btn btn-amber px-2 py-0.5 rounded-lg text-[11px] font-bold">🎲 A Caso</button>
-          <button type="button" id="reveal-acc-clear" class="game-btn btn-pink px-2 py-0.5 rounded-lg text-[11px] font-bold text-white">🧹 Pulisci</button>
+          <button type="button" id="reveal-acc-clear" class="game-btn btn-pink px-2 py-0.5 rounded-lg text-[11px] font-bold text-white">🧹</button>
         </div>
       </div>
-      <div id="reveal-acc-cats" class="flex flex-wrap justify-center gap-1 mb-2"></div>
-      <div id="reveal-acc-items" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+      <div id="reveal-acc-body" class="${revealWardrobeOpen ? 'mt-2' : 'hidden'}">
+        <div id="reveal-acc-cats" class="flex gap-1 overflow-x-auto pb-1.5 mb-1.5"></div>
+        <div id="reveal-acc-items" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+      </div>
     `;
 
-    const catsWrap = panel.querySelector('#reveal-acc-cats');
-    DRESSUP_SLOTS.forEach((slot) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      const active = revealCategory === slot;
-      btn.className = `px-2 py-1 rounded-lg text-[11px] font-bold transition ${active ? 'bg-cyan-400 text-slate-950' : 'bg-indigo-950/90 text-cyan-200 border border-cyan-400/30'}`;
-      btn.textContent = ACCESSORY_LABELS[slot];
-      btn.addEventListener('click', () => {
-        revealCategory = slot;
-        renderRevealWardrobeBar();
-      });
-      catsWrap.appendChild(btn);
+    panel.querySelector('#reveal-acc-toggle').addEventListener('click', () => {
+      revealWardrobeOpen = !revealWardrobeOpen;
+      renderRevealWardrobeBar();
     });
 
-    const itemsWrap = panel.querySelector('#reveal-acc-items');
-    ACCESSORIES[revealCategory].forEach((item) => {
-      const unlocked = state.unlockedAccessories.includes(item.id);
-      const equipped = outfit[revealCategory] === item.id;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.setAttribute('aria-pressed', equipped ? 'true' : 'false');
-      btn.className = `shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border-2 transition ${equipped ? 'bg-lime-500/30 border-lime-300 text-white' : unlocked ? 'bg-slate-900/90 border-purple-400/40 text-slate-100' : 'bg-amber-950/70 border-amber-400/60 text-amber-200'}`;
-      btn.innerHTML = `${item.icon} ${item.name}${unlocked ? '' : ` (${item.cost}⭐)`}`;
-      btn.addEventListener('click', () => {
-        equipOrBuyAccessory(revealCategory, item, true);
-        renderRevealWardrobeBar();
+    if (revealWardrobeOpen) {
+      const catsWrap = panel.querySelector('#reveal-acc-cats');
+      DRESSUP_SLOTS.forEach((slot) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const active = revealCategory === slot;
+        btn.className = `shrink-0 px-2 py-1 rounded-lg text-[11px] font-bold transition ${active ? 'bg-cyan-400 text-slate-950' : 'bg-indigo-950/90 text-cyan-200 border border-cyan-400/30'}`;
+        btn.textContent = ACCESSORY_LABELS[slot];
+        btn.addEventListener('click', () => {
+          revealCategory = slot;
+          renderRevealWardrobeBar();
+        });
+        catsWrap.appendChild(btn);
       });
-      itemsWrap.appendChild(btn);
-    });
+
+      const itemsWrap = panel.querySelector('#reveal-acc-items');
+      ACCESSORIES[revealCategory].forEach((item) => {
+        const unlocked = state.unlockedAccessories.includes(item.id);
+        const equipped = outfit[revealCategory] === item.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('aria-pressed', equipped ? 'true' : 'false');
+        btn.className = `shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border-2 transition ${equipped ? 'bg-lime-500/30 border-lime-300 text-white' : unlocked ? 'bg-slate-900/90 border-purple-400/40 text-slate-100' : 'bg-amber-950/70 border-amber-400/60 text-amber-200'}`;
+        btn.innerHTML = `${item.icon} ${item.name}${unlocked ? '' : ` (${item.cost}⭐)`}`;
+        btn.addEventListener('click', () => {
+          equipOrBuyAccessory(revealCategory, item, true);
+          renderRevealWardrobeBar();
+        });
+        itemsWrap.appendChild(btn);
+      });
+    }
 
     panel.querySelector('#reveal-acc-random').addEventListener('click', () => {
       const key = getCurrentRevealMonsterKey();
       const next = { ...state.equippedAccessories };
       DRESSUP_SLOTS.forEach((slot) => {
         const owned = ACCESSORIES[slot].filter((a) => state.unlockedAccessories.includes(a.id));
-        if (owned.length > 0 && Math.random() < 0.75) {
+        if (owned.length > 0 && Math.random() < 0.7) {
           next[slot] = owned[Math.floor(Math.random() * owned.length)].id;
         } else {
           next[slot] = '';
@@ -459,24 +600,37 @@
       const panel = document.createElement('section');
       panel.id = 'reveal-wardrobe-panel';
       panel.setAttribute('aria-label', 'Accessori per il mostro generato');
-      panel.className = 'relative z-20 mt-2 mb-3 p-2.5 rounded-2xl bg-slate-950/75 border-2 border-cyan-400/40 text-left';
+      panel.className = 'relative z-20 mt-1.5 mb-2 p-2 rounded-2xl bg-slate-950/75 border-2 border-cyan-400/40 text-left';
       revealStage.parentElement.insertBefore(panel, revealStage.nextSibling);
     }
 
     let syncing = false;
-    const stageObserver = new MutationObserver(() => {
+    const syncStage = () => {
       if (syncing) return;
       syncing = true;
-      applyWardrobeToElement(revealStage, getActiveOutfitForStage(revealStage));
-      renderRevealWardrobeBar();
-      setTimeout(() => { syncing = false; }, 30);
-    });
+      requestAnimationFrame(() => {
+        integrateWardrobeIntoMonsterSvg(revealStage, getActiveOutfitForStage(revealStage));
+        renderRevealWardrobeBar();
+        setTimeout(() => { syncing = false; }, 40);
+      });
+    };
+
+    const stageObserver = new MutationObserver(syncStage);
     stageObserver.observe(revealStage, { childList: true });
+
+    ['pod-0-content', 'pod-1-content'].forEach((podId) => {
+      const el = document.getElementById(podId);
+      if (!el) return;
+      const podObs = new MutationObserver(() => {
+        requestAnimationFrame(() => integrateWardrobeIntoMonsterSvg(el, state.equippedAccessories));
+      });
+      podObs.observe(el, { childList: true });
+    });
 
     const modalObserver = new MutationObserver(() => {
       if (!revealModal.classList.contains('hidden')) {
-        applyWardrobeToElement(revealStage, getActiveOutfitForStage(revealStage));
-        renderRevealWardrobeBar();
+        revealWardrobeOpen = false;
+        syncStage();
       }
     });
     modalObserver.observe(revealModal, { attributes: true, attributeFilter: ['class'] });
@@ -847,25 +1001,29 @@
       <div class="space-y-4 max-h-[410px] overflow-y-auto pr-1">
         <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-900/80 border-2 border-cyan-400/40 rounded-2xl p-3">
           <div id="acc-preview-box" class="relative w-32 h-32 shrink-0 rounded-2xl bg-indigo-950 border-4 flex items-center justify-center" style="border-color: ${frame ? frame.border : '#38bdf8'}; box-shadow: ${frame ? frame.glow : 'none'};">
-            <svg viewBox="0 0 200 200" class="w-full h-full" aria-hidden="true">
-              <ellipse cx="100" cy="112" rx="48" ry="54" fill="#a3e635" stroke="#ecfccb" stroke-width="5"/>
-              <circle cx="80" cy="82" r="10" fill="#ffffff"/>
-              <circle cx="120" cy="82" r="10" fill="#ffffff"/>
-              <circle cx="82" cy="82" r="5" fill="#0f172a"/>
-              <circle cx="118" cy="82" r="5" fill="#0f172a"/>
-              <path d="M84 114 Q100 128 116 114" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+            <svg viewBox="0 0 160 160" class="w-full h-full animate-monster" aria-hidden="true">
+              <ellipse cx="80" cy="92" rx="40" ry="44" fill="#a3e635" stroke="#ecfccb" stroke-width="4"/>
+              <g class="monster-eyes">
+                <circle cx="64" cy="68" r="10" fill="#ffffff"/>
+                <circle cx="96" cy="68" r="10" fill="#ffffff"/>
+                <circle cx="66" cy="68" r="5" fill="#0f172a"/>
+                <circle cx="94" cy="68" r="5" fill="#0f172a"/>
+              </g>
+              <path d="M68 94 Q80 106 92 94" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
             </svg>
-            ${buildWardrobeSvgMarkup(state.equippedAccessories)}
           </div>
           <div class="text-xs sm:text-sm space-y-1.5 text-center sm:text-left">
-            <div class="font-bold text-lime-300">Guardaroba del Mostro</div>
-            <p class="text-slate-300 text-xs">Scegli capelli, cappelli, occhiali, barba, vestiti e oggetti. Puoi cambiarli anche subito dopo ogni fusione.</p>
+            <div class="font-bold text-lime-300">Guardaroba Integrato del Mostro</div>
+            <p class="text-slate-300 text-xs">Ogni accessorio si aggancia direttamente al corpo del mostro e si muove con lui durante le animazioni.</p>
             <button type="button" id="acc-clear-all" class="game-btn btn-pink px-3 py-1 rounded-xl text-xs font-bold text-white">Rimuovi tutto</button>
           </div>
         </div>
         <div id="acc-sections" class="space-y-4"></div>
       </div>
     `;
+
+    const previewBox = stage.querySelector('#acc-preview-box');
+    requestAnimationFrame(() => integrateWardrobeIntoMonsterSvg(previewBox, state.equippedAccessories));
 
     stage.querySelector('#acc-clear-all').addEventListener('click', () => {
       Object.keys(state.equippedAccessories).forEach((k) => { state.equippedAccessories[k] = ''; });
