@@ -6,6 +6,13 @@
     activeTheme: 'default',
     unlockedStickers: [],
     activeSticker: '',
+    unlockedAccessories: [],
+    equippedAccessories: {
+      hat: '',
+      glasses: '',
+      frame: '',
+      trail: ''
+    },
     doubleStarsUntil: 0,
     slimeShields: 0,
     extraTimeTokens: 0,
@@ -31,6 +38,8 @@
       return {
         ...structuredClone(DEFAULT_STATE),
         ...parsed,
+        unlockedAccessories: Array.isArray(parsed.unlockedAccessories) ? parsed.unlockedAccessories : [],
+        equippedAccessories: { ...DEFAULT_STATE.equippedAccessories, ...(parsed.equippedAccessories || {}) },
         stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) },
         claimedAchievements: { ...(parsed.claimedAchievements || {}) }
       };
@@ -63,6 +72,42 @@
     { id: 'dragon', icon: '🐉', name: 'Drago Guardiano', cost: 65 }
   ];
 
+  const ACCESSORIES = {
+    hat: [
+      { id: 'hat_top', icon: '🎩', name: 'Cilindro Magico', cost: 15 },
+      { id: 'hat_cowboy', icon: '🤠', name: 'Cappello Avventura', cost: 20 },
+      { id: 'hat_crown', icon: '👑', name: 'Corona Dorata', cost: 25 },
+      { id: 'hat_wizard', icon: '🧙', name: 'Cappello Mago', cost: 30 },
+      { id: 'hat_grad', icon: '🎓', name: 'Tocco Scienziato', cost: 35 },
+      { id: 'hat_phones', icon: '🎧', name: 'Cuffie Neon', cost: 40 }
+    ],
+    glasses: [
+      { id: 'gl_cool', icon: '🕶️', name: 'Occhiali Cool', cost: 15 },
+      { id: 'gl_lab', icon: '🥽', name: 'Visiera Lab', cost: 20 },
+      { id: 'gl_funny', icon: '🥸', name: 'Occhiali Buffi', cost: 25 },
+      { id: 'gl_hero', icon: '🦸', name: 'Maschera Eroe', cost: 35 }
+    ],
+    frame: [
+      { id: 'fr_star', icon: '✨', name: 'Aura Stellare', cost: 20, border: '#facc15', glow: '0 0 26px rgba(250, 204, 21, 0.75)' },
+      { id: 'fr_fire', icon: '🔥', name: 'Cornice Infuocata', cost: 30, border: '#f97316', glow: '0 0 28px rgba(249, 115, 22, 0.8)' },
+      { id: 'fr_rainbow', icon: '🌈', name: 'Bordo Arcobaleno', cost: 45, border: '#f472b6', glow: '0 0 30px rgba(244, 114, 182, 0.85)' },
+      { id: 'fr_bolt', icon: '⚡', name: 'Scudo Elettrico', cost: 50, border: '#22d3ee', glow: '0 0 32px rgba(34, 211, 238, 0.85)' }
+    ],
+    trail: [
+      { id: 'tr_stars', icon: '⭐', name: 'Scia di Stelle', cost: 20 },
+      { id: 'tr_bubbles', icon: '🫧', name: 'Bolle Magiche', cost: 25 },
+      { id: 'tr_hearts', icon: '💖', name: 'Cuori Felici', cost: 30 },
+      { id: 'tr_plasma', icon: '⚡', name: 'Scintille Plasma', cost: 35 }
+    ]
+  };
+
+  const ACCESSORY_LABELS = {
+    hat: 'Cappelli e Corone',
+    glasses: 'Occhiali e Visiere',
+    frame: 'Aure per le Capsule',
+    trail: 'Scie al Tocco'
+  };
+
   const ACHIEVEMENTS = [
     { id: 'first_whack', title: 'Riflessi Lampo', desc: 'Completa una partita di Acchiappa Mostri', reward: 10, check: (s) => s.stats.whackWins >= 1 },
     { id: 'whack_pro', title: 'Cacciatore Esperto', desc: 'Completa 5 partite di Acchiappa Mostri', reward: 25, check: (s) => s.stats.whackWins >= 5 },
@@ -70,7 +115,9 @@
     { id: 'simon_4', title: 'Maestro Musicale', desc: 'Raggiungi il livello 4 in Provette Musicali', reward: 20, check: (s) => s.stats.simonBest >= 4 },
     { id: 'quiz_5', title: 'Piccolo Genio', desc: 'Indovina 5 risposte nel Quiz del Professore', reward: 20, check: (s) => s.stats.quizCorrect >= 5 },
     { id: 'wheel_3', title: 'Fortuna Stellare', desc: 'Gira la Ruota dei Premi 3 volte', reward: 15, check: (s) => s.stats.wheelSpins >= 3 },
-    { id: 'theme_3', title: 'Architetto del Lab', desc: 'Sblocca 3 temi del laboratorio', reward: 30, check: (s) => s.unlockedThemes.length >= 3 }
+    { id: 'theme_3', title: 'Architetto del Lab', desc: 'Sblocca 3 temi del laboratorio', reward: 30, check: (s) => s.unlockedThemes.length >= 3 },
+    { id: 'acc_3', title: 'Stilista dei Mostri', desc: 'Sblocca 3 accessori selezionabili', reward: 20, check: (s) => s.unlockedAccessories.length >= 3 },
+    { id: 'acc_combo', title: 'Look Completo', desc: 'Indossa cappello, occhiali e aura insieme', reward: 30, check: (s) => Boolean(s.equippedAccessories.hat && s.equippedAccessories.glasses && s.equippedAccessories.frame) }
   ];
 
   const QUIZ_QUESTIONS = [
@@ -131,6 +178,110 @@
       showToast(`+${finalDelta} stelle: ${reason}${suffix}`);
       announce(`Hai guadagnato ${finalDelta} stelle. ${reason}`);
     }
+  }
+
+  function findAccessory(slot, id) {
+    return (ACCESSORIES[slot] || []).find((a) => a.id === id) || null;
+  }
+
+  function injectAccessoryStyles() {
+    if (document.getElementById('arcade-accessory-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'arcade-accessory-styles';
+    style.textContent = `
+      .acc-overlay-hat {
+        position: absolute;
+        top: 4px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 2rem;
+        line-height: 1;
+        z-index: 25;
+        pointer-events: none;
+        filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+      }
+      .acc-overlay-glasses {
+        position: absolute;
+        top: 38%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 1.75rem;
+        line-height: 1;
+        z-index: 25;
+        pointer-events: none;
+        filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
+      }
+      .acc-trail-dot {
+        position: fixed;
+        pointer-events: none;
+        z-index: 95;
+        font-size: 1.35rem;
+        animation: acc-trail-fade 0.8s ease-out forwards;
+      }
+      @keyframes acc-trail-fade {
+        0% { transform: translate(-50%, -50%) scale(0.7); opacity: 1; }
+        100% { transform: translate(-50%, -140%) scale(1.35); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .acc-trail-dot { animation: none; opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function applyAccessories() {
+    injectAccessoryStyles();
+    const hat = findAccessory('hat', state.equippedAccessories.hat);
+    const glasses = findAccessory('glasses', state.equippedAccessories.glasses);
+    const frame = findAccessory('frame', state.equippedAccessories.frame);
+
+    const targets = ['pod-0', 'pod-1', 'reveal-monster-stage']
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    targets.forEach((el) => {
+      el.querySelectorAll('.acc-overlay-hat, .acc-overlay-glasses').forEach((n) => n.remove());
+      if (hat) {
+        const span = document.createElement('span');
+        span.className = 'acc-overlay-hat';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = hat.icon;
+        el.appendChild(span);
+      }
+      if (glasses) {
+        const span = document.createElement('span');
+        span.className = 'acc-overlay-glasses';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = glasses.icon;
+        el.appendChild(span);
+      }
+      if (el.id === 'pod-0' || el.id === 'pod-1') {
+        if (frame) {
+          el.style.borderColor = frame.border;
+          el.style.boxShadow = frame.glow;
+        } else {
+          el.style.borderColor = '';
+          el.style.boxShadow = '';
+        }
+      }
+    });
+  }
+
+  function setupTouchTrail() {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+    document.addEventListener('pointerdown', (e) => {
+      const trail = findAccessory('trail', state.equippedAccessories.trail);
+      if (!trail) return;
+      const dot = document.createElement('span');
+      dot.className = 'acc-trail-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      dot.textContent = trail.icon;
+      dot.style.left = `${e.clientX}px`;
+      dot.style.top = `${e.clientY}px`;
+      document.body.appendChild(dot);
+      setTimeout(() => dot.remove(), 820);
+    }, { passive: true });
   }
 
   function applyTheme(themeId) {
@@ -488,6 +639,76 @@
     });
   }
 
+  function renderAccessories(stage) {
+    clearStage();
+    const hat = findAccessory('hat', state.equippedAccessories.hat);
+    const glasses = findAccessory('glasses', state.equippedAccessories.glasses);
+    const frame = findAccessory('frame', state.equippedAccessories.frame);
+    const trail = findAccessory('trail', state.equippedAccessories.trail);
+
+    stage.innerHTML = `
+      <div class="space-y-4 max-h-[390px] overflow-y-auto pr-1">
+        <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-900/80 border-2 border-cyan-400/40 rounded-2xl p-3">
+          <div id="acc-preview-box" class="relative w-24 h-24 shrink-0 rounded-2xl bg-indigo-950 border-4 flex items-center justify-center text-5xl" style="border-color: ${frame ? frame.border : '#38bdf8'}; box-shadow: ${frame ? frame.glow : 'none'};">
+            ${hat ? `<span class="acc-overlay-hat" style="font-size:1.5rem;top:-6px;" aria-hidden="true">${hat.icon}</span>` : ''}
+            <span aria-hidden="true">👾</span>
+            ${glasses ? `<span class="acc-overlay-glasses" style="font-size:1.35rem;top:46%;" aria-hidden="true">${glasses.icon}</span>` : ''}
+          </div>
+          <div class="text-xs sm:text-sm space-y-1 text-center sm:text-left">
+            <div class="font-bold text-lime-300">Anteprima Accessori Attivi</div>
+            <div class="text-slate-200">Cappello: <strong>${hat ? `${hat.icon} ${hat.name}` : 'Nessuno'}</strong></div>
+            <div class="text-slate-200">Occhiali: <strong>${glasses ? `${glasses.icon} ${glasses.name}` : 'Nessuno'}</strong></div>
+            <div class="text-slate-200">Aura Capsule: <strong>${frame ? `${frame.icon} ${frame.name}` : 'Classica'}</strong></div>
+            <div class="text-slate-200">Scia Tocco: <strong>${trail ? `${trail.icon} ${trail.name}` : 'Disattiva'}</strong></div>
+          </div>
+        </div>
+        <div id="acc-sections" class="space-y-4"></div>
+      </div>
+    `;
+
+    const sections = stage.querySelector('#acc-sections');
+    Object.keys(ACCESSORIES).forEach((slot) => {
+      const sec = document.createElement('section');
+      sec.innerHTML = `<h3 class="text-sm sm:text-base font-bold text-cyan-300 mb-2">${ACCESSORY_LABELS[slot]}</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>`;
+      const grid = sec.querySelector('div');
+
+      ACCESSORIES[slot].forEach((item) => {
+        const unlocked = state.unlockedAccessories.includes(item.id);
+        const equipped = state.equippedAccessories[slot] === item.id;
+        const card = document.createElement('div');
+        card.className = `p-2.5 rounded-xl bg-slate-900/80 border ${equipped ? 'border-lime-400' : 'border-purple-400/40'} flex items-center justify-between gap-2`;
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-bold text-xs sm:text-sm truncate">${item.icon} ${item.name}</div>
+            <div class="text-[11px] text-amber-300">${unlocked ? (equipped ? 'Indossato' : 'Sbloccato') : `${item.cost} ⭐`}</div>
+          </div>
+          <button type="button" aria-pressed="${equipped ? 'true' : 'false'}" class="game-btn ${equipped ? 'btn-pink' : unlocked ? 'btn-cyan' : 'btn-amber'} px-2.5 py-1 rounded-lg text-xs font-bold shrink-0">
+            ${equipped ? 'Togli' : unlocked ? 'Metti' : 'Compra'}
+          </button>
+        `;
+        card.querySelector('button').addEventListener('click', () => {
+          if (!unlocked) {
+            if (getDisplayedStars() < item.cost) return showToast(`Servono ${item.cost} stelle!`);
+            updateStars(-item.cost);
+            state.unlockedAccessories.push(item.id);
+            state.equippedAccessories[slot] = item.id;
+            playTone('G5', '8n');
+            showToast(`${item.icon} ${item.name} sbloccato e indossato!`);
+          } else {
+            state.equippedAccessories[slot] = equipped ? '' : item.id;
+            playTone(equipped ? 'C4' : 'E5', '16n');
+          }
+          saveState();
+          applyAccessories();
+          renderAccessories(stage);
+        });
+        grid.appendChild(card);
+      });
+
+      sections.appendChild(sec);
+    });
+  }
+
   function renderRewards(stage) {
     clearStage();
     const doubleActive = Date.now() < state.doubleStarsUntil;
@@ -629,7 +850,7 @@
     dialog.setAttribute('aria-labelledby', 'arcade-hub-title');
     dialog.innerHTML = `
       <div class="flex items-center justify-between gap-2 mb-4">
-        <h2 id="arcade-hub-title" class="text-xl sm:text-2xl font-extrabold text-lime-300">Sala Giochi e Premi Plus</h2>
+        <h2 id="arcade-hub-title" class="text-xl sm:text-2xl font-extrabold text-lime-300">Sala Giochi, Accessori e Premi</h2>
         <button type="button" id="close-arcade-hub" class="game-btn btn-pink px-3 py-1.5 rounded-xl font-bold text-white" aria-label="Chiudi sala giochi">✕</button>
       </div>
       <div id="arcade-live-status" class="sr-only" aria-live="polite"></div>
@@ -639,6 +860,7 @@
         <button type="button" role="tab" aria-selected="false" data-tab="simon" class="game-btn btn-amber px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">Provette</button>
         <button type="button" role="tab" aria-selected="false" data-tab="quiz" class="game-btn btn-cyan px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-white">Quiz</button>
         <button type="button" role="tab" aria-selected="false" data-tab="wheel" class="game-btn btn-pink px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-white">Ruota</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="accessories" class="game-btn btn-amber px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">Accessori</button>
         <button type="button" role="tab" aria-selected="false" data-tab="rewards" class="game-btn btn-purple px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-white">Premi Plus</button>
       </nav>
       <section id="arcade-stage" class="min-h-[260px] bg-indigo-950/75 border-2 border-indigo-400/40 rounded-2xl p-4"></section>
@@ -655,6 +877,8 @@
   window.addEventListener('DOMContentLoaded', () => {
     applyTheme(state.activeTheme);
     if (state.activeSticker) applySticker(state.activeSticker);
+    applyAccessories();
+    setupTouchTrail();
 
     const soundBtn = document.getElementById('btn-toggle-sound');
     const controls = soundBtn ? soundBtn.parentElement : document.querySelector('header');
@@ -680,6 +904,7 @@
       simon: renderSimon,
       quiz: renderQuiz,
       wheel: renderWheel,
+      accessories: renderAccessories,
       rewards: renderRewards
     };
 
