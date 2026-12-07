@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Add 16 native accessories into index.html using exact 140x136 coordinates
+      - name: Add 16 native accessories into index.html
         run: |
           python3 - << 'PY'
           with open('index.html', 'r', encoding='utf-8') as f:
@@ -22,23 +22,25 @@ jobs:
           acc_anchor = "{ id: 'pirate',     name: 'Cap. Pirata',     icon: '🏴‍☠️', cost: 30 }"
           assert acc_anchor in html, 'ACCESSORIES anchor not found'
 
-          new_acc_items = """,
-        { id: 'hair_punk',  name: 'Ciuffo Punk',     icon: '⚡', cost: 10 },
-        { id: 'hair_afro',  name: 'Riccioli Afro',   icon: '☁️', cost: 10 },
-        { id: 'hair_tails', name: 'Codini Simpatici',icon: '🎀', cost: 10 },
-        { id: 'hair_rain',  name: 'Cresta Rainbow',  icon: '🌈', cost: 15 },
-        { id: 'crown_gold', name: 'Corona Reale',    icon: '👑', cost: 20 },
-        { id: 'wizard_hat', name: 'Cappello Stelle', icon: '🧙', cost: 25 },
-        { id: 'astro_helm', name: 'Casco Spaziale',  icon: '👩‍🚀', cost: 30 },
-        { id: 'gl_sci',     name: 'Occhiali Genio',  icon: '👓', cost: 10 },
-        { id: 'gl_star',    name: 'Occhiali Stella', icon: '⭐', cost: 20 },
-        { id: 'gl_visor',   name: 'Visiera Laser',   icon: '🥽', cost: 25 },
-        { id: 'mustache',   name: 'Baffi Manubrio',  icon: '🥸', cost: 10 },
-        { id: 'beard_sage', name: 'Barba da Saggio', icon: '🧔', cost: 15 },
-        { id: 'tie_blue',   name: 'Cravatta Top',    icon: '👔', cost: 15 },
-        { id: 'scarf_warm', name: 'Sciarpa Calda',   icon: '🧣', cost: 15 },
-        { id: 'gold_chain', name: 'Collana Oro',     icon: '📿', cost: 20 },
-        { id: 'magic_wand', name: 'Bacchetta Magia', icon: '🪄', cost: 20 }"""
+          new_acc_lines = [
+              "        { id: 'hair_punk',  name: 'Ciuffo Punk',     icon: '⚡', cost: 10 },",
+              "        { id: 'hair_afro',  name: 'Riccioli Afro',   icon: '☁️', cost: 10 },",
+              "        { id: 'hair_tails', name: 'Codini Simpatici',icon: '🎀', cost: 10 },",
+              "        { id: 'hair_rain',  name: 'Cresta Rainbow',  icon: '🌈', cost: 15 },",
+              "        { id: 'crown_gold', name: 'Corona Reale',    icon: '👑', cost: 20 },",
+              "        { id: 'wizard_hat', name: 'Cappello Stelle', icon: '🧙', cost: 25 },",
+              "        { id: 'astro_helm', name: 'Casco Spaziale',  icon: '👩‍🚀', cost: 30 },",
+              "        { id: 'gl_sci',     name: 'Occhiali Genio',  icon: '👓', cost: 10 },",
+              "        { id: 'gl_star',    name: 'Occhiali Stella', icon: '⭐', cost: 20 },",
+              "        { id: 'gl_visor',   name: 'Visiera Laser',   icon: '🥽', cost: 25 },",
+              "        { id: 'mustache',   name: 'Baffi Manubrio',  icon: '🥸', cost: 10 },",
+              "        { id: 'beard_sage', name: 'Barba da Saggio', icon: '🧔', cost: 15 },",
+              "        { id: 'tie_blue',   name: 'Cravatta Top',    icon: '👔', cost: 15 },",
+              "        { id: 'scarf_warm', name: 'Sciarpa Calda',   icon: '🧣', cost: 15 },",
+              "        { id: 'gold_chain', name: 'Collana Oro',     icon: '📿', cost: 20 },",
+              "        { id: 'magic_wand', name: 'Bacchetta Magia', icon: '🪄', cost: 20 }",
+          ]
+          new_acc_items = ",\n" + "\n".join(new_acc_lines)
 
           if "id: 'hair_punk'" not in html:
               html = html.replace(acc_anchor, acc_anchor + new_acc_items, 1)
@@ -46,7 +48,7 @@ jobs:
           svg_anchor = "            case 'tophat':"
           assert svg_anchor in html, 'renderMonsterSVG switch anchor not found'
 
-          new_cases = """            case 'hair_punk':
+          new_cases = '''            case 'hair_punk':
               wornSvg = `
                 <g>
                   <path d="M48 36 C46 22, 56 12, 62 10 C62 18, 67 20, 71 4 C77 18, 82 20, 87 12 C90 22, 90 30, 88 36 Q70 30 48 36 Z" fill="#ec4899" stroke="${outline}" stroke-width="3" stroke-linejoin="round"/>
@@ -187,10 +189,10 @@ jobs:
                 </g>
               `;
               break;
-"""
+          '''
 
           if "case 'hair_punk':" not in html:
-              html = html.replace(svg_anchor, new_cases + svg_anchor, 1)
+              html = html.replace(svg_anchor, new_cases + "\n" + svg_anchor, 1)
 
           with open('index.html', 'w', encoding='utf-8') as f:
               f.write(html)
