@@ -160,6 +160,16 @@
     const style = document.createElement('style');
     style.id = 'arcade-extra-styles';
     style.textContent = `
+      #mission-text {
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        line-height: 1.3;
+        word-break: break-word;
+      }
+      #mission-banner {
+        align-items: flex-start;
+      }
       #reveal-modal {
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
